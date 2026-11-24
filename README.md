@@ -38,6 +38,16 @@ As of LAMS v3, you must opt-in via your [manifest](#manifest-configurations) to 
 
 In addition to linting against its [style guide](https://looker-open-source.github.io/look-at-me-sideways/rules.html), LAMS also lets you specify your own rules. See [Customizing LAMS](https://looker-open-source.github.io/look-at-me-sideways/customizing-lams).
 
+### CLI Commands
+
+- `lams` / `lams lint`: Run opted-in rules from `manifest.lkml` (CI gate; exits 1 on errors).
+- `lams analyze`: Agent-first analysis across all non-disabled built-in rules (including `A`-group project inventory), printing a compact Markdown summary and saving full results for `lams query` (exits 0 unless fatal).
+- `lams query`: Filter and paginate full results from `lams analyze` (`--rule`, `--level`, `--location`, `--status`, `--tag`, `--limit`, `--offset`, `--format=lines|json|ndjson`).
+- `lams rules`: List all built-in rules, impact-area tags, and effective `lint`/`analyze` status.
+- `lams summary`: Output project inventory and `A`-group analysis summary.
+
+Run `lams --help` or `lams <command> --help` for full option details (including `--git-ref`, `--baseline`, `--cache-dir`/`--no-cache`, and `--workers`).
+
 ### Rule Exemptions
 
 You can opt-out of rules granularly by locally specifying rule exemptions.

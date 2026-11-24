@@ -1,0 +1,10 @@
+{
+	"id": "a2",
+	"category": "analysis",
+	"order": 2,
+	"defaultEnabled": false,
+	"defaultAnalyze": true,
+	"shortSummary": "PDT & aggregate table instantiation",
+	"tags": ["Query performance", "Model maintainability"],
+	"summary": "Summarizes how many PDTs and aggregate tables are instantiated across models for Looker to periodically rebuild"
+}

@@ -43,6 +43,7 @@
 <li> <a href="#hierarchy">Hierarchy</a></li>
 <li> <a href="#whitespace">Whitespace</a></li>
 <li> <a href="#parser-errors">Parser Errors & Validation</a></li>
+<li> <a href="#analysis">Project Analysis & Reporting</a></li>
 <li> <a href="#linter-errors">Linter Errors</a></li>
 <li> <a href="#deprecated-rules">Deprecated Rules</a></li>
 <li> <a href="#glossary">Glossary</a></li>
@@ -1405,6 +1406,17 @@
 		<li id="p3"><b><a href="#p3">P3.</a></b> <code>INVALID_PROPERTY_TYPE</code> — A LookML property value does not match the expected schema type (opt-in via <code>rule: P {}</code>).</li>
 		<li id="p4"><b><a href="#p4">P4.</a></b> <code>MISSING_REQUIRED_PROPERTY</code> — A required LookML property is missing from a block (opt-in via <code>rule: P {}</code>).</li>
 	</ul>
+	</details>
+
+<h1 id="analysis">Project Analysis & Reporting</h1>
+<p>Advisory rules that summarize project structure, inventory, and health metrics during <code>lams analyze</code>.</p>
+<details id="a1">
+	<summary><b><a href="#a1">A1.</a></b> Summarizes project inventory (files, models, explores, views, derived tables, and fields by type)</summary>
+	<p>Reports an advisory project inventory summary including counts of files, models, explores, views, derived tables, PDTs, dashboards, and fields by type.</p>
+	</details>
+<details id="a2">
+	<summary><b><a href="#a2">A2.</a></b> Summarizes how many PDTs and aggregate tables are instantiated across models for Looker to periodically rebuild</summary>
+	<p>Reports how many persisted derived tables (PDTs) and materialized aggregate tables are instantiated across all models (since Looker rebuilds each persisted table per model in which it is included).</p>
 	</details>
 
 <h1 id="linter-errors">Linter Errors</h1>

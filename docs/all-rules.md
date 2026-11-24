@@ -58,6 +58,9 @@ As of LAMS v3, built-in rules must be opted in to via your project's manifest (e
 #rule: P2{} # Duplicate singular property errors
 #rule: P3{} # Invalid property type errors
 #rule: P4{} # Missing required property errors
+## Project Analysis & Reporting
+#rule: A1{} # Project inventory summary
+#rule: A2{} # PDT & aggregate table instantiation
 ```
 
 ## YAML (for `manifest` CLI / config)
@@ -114,4 +117,7 @@ rule:
   P2: {} # Duplicate singular property errors
   P3: {} # Invalid property type errors
   P4: {} # Missing required property errors
+  # Project Analysis & Reporting
+  A1: {} # Project inventory summary
+  A2: {} # PDT & aggregate table instantiation
 ```

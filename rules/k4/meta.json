@@ -2,6 +2,7 @@
 	"id": "k4",
 	"category": "key-dimensions",
 	"order": 3,
+	"tags": ["Explore UX", "Model maintainability"],
 	"shortSummary": "Primary keys hidden",
 	"summary": "Primary Keys Dimensions should be hidden"
 }

@@ -40,5 +40,11 @@
 		"title": "Parser Errors & Validation",
 		"order": 7,
 		"intro": ""
+	},
+	{
+		"id": "analysis",
+		"title": "Project Analysis & Reporting",
+		"order": 8,
+		"intro": "<p>Advisory rules that summarize project structure, inventory, and health metrics during <code>lams analyze</code>.</p>"
 	}
 ]

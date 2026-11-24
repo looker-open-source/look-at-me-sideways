@@ -218,3 +218,10 @@ Patches:
 Patches:
 
 - v6.0.1 - Fixed rule `W1` falsely reporting indentation errors on non-first sibling blocks and list properties after the `lookml-parser` v9 update ([Issue #262](https://github.com/looker-open-source/look-at-me-sideways/issues/262))
+
+# 6.1
+
+- Added structured CLI subcommands: `lams lint` (default), `lams analyze`, `lams query`, `lams rules`, and `lams summary`, plus `--help` on root and every subcommand.
+- Added agent-first `lams analyze` mode with two-tier output (compact Markdown summary to stdout + queryable NDJSON results in the OS temp dir), `A1` project inventory reporting, impact-area rule tags, and `enabled: [analyze]` manifest support.
+- Added `--git-ref=<ref>` and `--baseline=<ref>` support for historical LookML parsing and `new`/`existing`/`resolved` finding comparison.
+- Added parser disk caching (`--cache-dir`, `--no-cache`), automatic `$strings` skipping when `W1` is inactive, and `--workers=<n>` parallel rule execution.

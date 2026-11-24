@@ -2,6 +2,7 @@
 	"id": "t2",
 	"category": "derived-tables",
 	"order": 2,
+	"tags": ["Data correctness", "Model maintainability"],
 	"shortSummary": "Primary keys in DT",
 	"summary": "Every derived table, CTE, or subquery should SELECT a set of primary key columns"
 }

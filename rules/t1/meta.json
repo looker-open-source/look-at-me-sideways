@@ -2,6 +2,7 @@
 	"id": "t1",
 	"category": "derived-tables",
 	"order": 1,
+	"tags": ["Query performance", "Model maintainability"],
 	"shortSummary": "Triggers use datagroups",
 	"summary": "Triggered PDTs should use datagroups"
 }

@@ -3,6 +3,7 @@
 	"category": "parser-errors",
 	"order": 1,
 	"defaultEnabled": true,
+	"tags": ["Data correctness", "Model maintainability"],
 	"subRules": ["P0", "P1", "P2", "P3", "P4"],
 	"shortSummary": "Parser & schema validation errors",
 	"subRuleShortSummaries": {

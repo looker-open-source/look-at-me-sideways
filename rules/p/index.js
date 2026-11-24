@@ -33,7 +33,12 @@ function ruleFn(match, project, ruleConfig) {
 	const exception = e && (e.exception || e.error && e.error.exception) || {};
 	const filePath = e && (e.filePath || e.$file_path);
 	const context = e && e.context || exception.context;
-	const code = e && e.code || (exception.name === 'SyntaxError' ? 'SYNTAX_ERROR' : 'PARSE_ERROR');
+	const rawMsg = e && e.message || exception.message || e;
+	const msgText = typeof rawMsg === 'object' ? JSON.stringify(rawMsg) : String(rawMsg || '');
+	const rawCode = e && e.code;
+	const code = (rawCode && rawCode !== 'PARSE_ERROR')
+		? rawCode
+		: ((exception.name === 'SyntaxError' || /\bParse error @\d+,\d+/.test(msgText)) ? 'SYNTAX_ERROR' : (rawCode || 'PARSE_ERROR'));
 	const ruleId = CODE_TO_RULE[code] || 'P0';
 
 	const manifestRules = project && project.manifest && project.manifest.rule || {};
@@ -51,7 +56,7 @@ function ruleFn(match, project, ruleConfig) {
 		rule: ruleId,
 		location: loc`file:${filePath}`,
 		level: 'error',
-		description: `Parsing error: ${e && e.message || exception.message || e}`,
+		description: `Parsing error: ${msgText}`,
 		path: filePath,
 		...(context ? {hint: context} : {}),
 	};

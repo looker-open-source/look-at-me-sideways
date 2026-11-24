@@ -2,6 +2,7 @@
 	"id": "f2",
 	"category": "other-fields",
 	"order": 2,
+	"tags": ["Explore UX"],
 	"shortSummary": "No view-labeled fields",
 	"summary": "Fields should not contain a <code>view_label</code>."
 }

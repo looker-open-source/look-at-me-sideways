@@ -2,6 +2,7 @@
 	"id": "h2",
 	"category": "hierarchy",
 	"order": 2,
+	"tags": ["Explore UX"],
 	"shortSummary": "Group fields",
 	"summary": "Group fields, when too many"
 }
