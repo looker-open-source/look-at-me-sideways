@@ -1390,7 +1390,8 @@
 <p><b>Note:</b> To enable the linter to effectively enforce whitespace-related rules, you may have to consider how conditional comments (e.g. `#LAMS`) will be pre-processed. The parser will preserve whitespace before the comment on each line, and will consume the comment character (#), the conditional comment token, and up to one space or tab character. For multi-line commented blocks, it will visually appear that there is one additional level of indentation. See <a href="https://github.com/looker-open-source/look-at-me-sideways/blob/master/__tests__/dummy-projects/33-w1-tests/">test project #33</a> for an example.</p>
 <details id="w1">
 	<summary><b><a href="#w1">W1.</a></b> Block Indentation</summary>
-	<p>Each LookML block within a file should add one level of indentation for any inner line breaks, except for the line containin the block's closing brace, which should be at the prior indentation.</p>
+	<p>Each LookML block within a file should add one level of indentation for any inner line breaks, except for the line containing the block's closing brace, which should be at the prior indentation.</p>
+	<p>Note: Indentation inside list and maplist properties (<code>[...]</code>, such as <code>fields</code>, <code>timeframes</code>, or <code>filters</code>) is intentionally not enforced for historical compatibility.</p>
 	</details>
 
 <h1 id="parser-errors">Parser Errors & Validation</h1>
