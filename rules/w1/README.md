@@ -1,1 +1,2 @@
-<p>Each LookML block within a file should add one level of indentation for any inner line breaks, except for the line containin the block's closing brace, which should be at the prior indentation.</p>
+<p>Each LookML block within a file should add one level of indentation for any inner line breaks, except for the line containing the block's closing brace, which should be at the prior indentation.</p>
+<p>Note: Indentation inside list and maplist properties (<code>[...]</code>, such as <code>fields</code>, <code>timeframes</code>, or <code>filters</code>) is intentionally not enforced for historical compatibility.</p>

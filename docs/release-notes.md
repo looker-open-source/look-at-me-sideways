@@ -214,3 +214,7 @@ Patches:
 - Rule `K3`: Allow a `primary_key: yes` dimension to be declared before `pk{n}_` primary key dimensions.
 - Rule `E2`: Allow `UNNEST(...)` joins (via `join.sql` or `join.sql_table_name`) without requiring primary key equality constraints, and default to `strict_mode: no` (accepting `primary_key: yes` dimensions and DT `GROUP BY`/`SELECT DISTINCT` column sets in addition to `pk{n}_` naming; set `options: { strict_mode: yes }` for legacy strict behavior).
 - Rule `K7`: Fixed a runtime error (`Cannot convert undefined or null to object`) when a table-backed view has no dimensions.
+
+Patches:
+
+- v6.0.1 - Fixed rule `W1` falsely reporting indentation errors on non-first sibling blocks and list properties after the `lookml-parser` v9 update ([Issue #262](https://github.com/looker-open-source/look-at-me-sideways/issues/262))

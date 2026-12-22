@@ -16,41 +16,83 @@ module.exports = function(
 	return {messages, rule};
 };
 
+function isBlockStringsNode(node, isFileRoot) {
+	if (!node || !Array.isArray(node.$s)) {
+		return false;
+	}
+	// List/maplist properties (e.g. fields: [...], filters: [...]) also carry $s
+	// in lookml-parser v8+, but W1 intentionally does not enforce in-list
+	// indentation for historical compatibility with pre-v6 behavior.
+	return isFileRoot || node.$s.includes('{');
+}
+
+function findTypeTokenIndex(tokens) {
+	return tokens.findIndex((t) => Array.isArray(t) && t[0] === '$type');
+}
+
+function getLeadingTrivia(childStringsNode) {
+	const tokens = Array.isArray(childStringsNode)
+		? childStringsNode
+		: (childStringsNode && Array.isArray(childStringsNode.$s) ? childStringsNode.$s : null);
+	if (!tokens) {
+		return '';
+	}
+	const typeIdx = findTypeTokenIndex(tokens);
+	if (typeIdx <= 0) {
+		return '';
+	}
+	return tokens.slice(0, typeIdx).filter((t) => typeof t === 'string').join('');
+}
+
 function ruleFn(match, path, project) {
 	let object = match;
 	if (!object || typeof object !== 'object' || path[0] !== 'file' || path.length < 2) {
 		return true;
 	}
 	const stringsRoot = deepGet(project, [path[0], path[1], '$strings']);
-	const stringsNode = path.length === 2 ? stringsRoot : deepGet(stringsRoot, path.slice(2));
-	const strings = stringsNode && stringsNode.$s;
-	if (!strings) {
-		// This is a parser-generated collection (e.g. $.model) or property without block strings
+	const isFileRoot = path.length === 2;
+	const stringsNode = isFileRoot ? stringsRoot : deepGet(stringsRoot, path.slice(2));
+	if (!isBlockStringsNode(stringsNode, isFileRoot)) {
+		// This is a parser-generated collection (e.g. $.model), list property, or property without block strings
 		return true;
 	}
+	const strings = stringsNode.$s;
 
 	let {targetIndentation} = path.slice(2).reduce(
 		({fragment, targetIndentation}, pathPart) => {
 			const next = fragment && fragment[pathPart];
 			return {
 				fragment: next,
-				targetIndentation: targetIndentation + (next && next.$s ? 1 : 0),
+				targetIndentation: targetIndentation + (isBlockStringsNode(next, false) ? 1 : 0),
 			};
 		}, {
 			fragment: stringsRoot,
-			targetIndentation: stringsRoot && stringsRoot.$s ? 0 : -1,
+			targetIndentation: isBlockStringsNode(stringsRoot, true) ? 0 : -1,
 		},
 	);
 
-	const lines = strings
-		.map((str) =>
-			!str ? ''
-				: Array.isArray(str) ? '@'+str[0]
-					: str)
-		.map((str) =>
-			['@$type', '@$name'].includes(str)
-			&& deepGet(project, [...path, str.slice(1)])
-			|| str)
+	// In lookml-parser v8+, leading whitespace/comments before non-first sibling
+	// declarations are attached to the child's own $s (or scalar token array)
+	// before its ["$type"] token. Strip this node's own leading trivia (which is
+	// checked as part of its parent block) and splice each direct child's leading
+	// trivia back into this block's lines.
+	const selfTypeIdx = isFileRoot ? -1 : findTypeTokenIndex(strings);
+	const ownStrings = selfTypeIdx > 0 ? strings.slice(selfTypeIdx) : strings;
+
+	const lines = ownStrings
+		.map((str) => {
+			if (!str) {
+				return '';
+			}
+			if (!Array.isArray(str)) {
+				return str;
+			}
+			if (['$type', '$name'].includes(str[0])) {
+				return deepGet(project, [...path, str[0]]) || '@' + str[0];
+			}
+			const leadingTrivia = getLeadingTrivia(deepGet(stringsNode, str));
+			return leadingTrivia + '@' + str[0];
+		})
 		.join('')
 		.split('\n');
 

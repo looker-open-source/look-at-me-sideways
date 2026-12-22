@@ -29,7 +29,7 @@ describe('Projects', () => {
 			expect({messages}).not.toContainMessage({
 				rule: "W1",
 				level: "error",
-				file:"01-good.view/view:01_good/dimension:bar"
+				location: /^file:01-good\.view/
 			});
 		});
 
@@ -46,7 +46,7 @@ describe('Projects', () => {
 			expect({messages}).not.toContainMessage({
 				rule: "W1",
 				level: "error",
-				location:"file:03-old-cc-indented-nospace.view/view:foo"
+				location: /^file:03-old-cc-indented-nospace\.view/
 			});
 		});
 
@@ -54,7 +54,31 @@ describe('Projects', () => {
 			expect({messages}).not.toContainMessage({
 				rule: "W1",
 				level: "error",
-				location:"file:04-new-cc-indented-space.view/view:foo"
+				location: /^file:04-new-cc-indented-space\.view/
+			});
+		});
+
+		it("it should not error for 05-good-siblings-and-lists.view", ()=> {
+			expect({messages}).not.toContainMessage({
+				rule: "W1",
+				level: "error",
+				location: /^file:05-good-siblings-and-lists\.view/
+			});
+		});
+
+		it("it should error for badly indented 2nd scalar in 06-bad-siblings.view", ()=> {
+			expect({messages}).toContainMessage({
+				rule: "W1",
+				level: "error",
+				location: "file:06-bad-siblings.view/view:06_bad_siblings/dimension:bad_scalar"
+			});
+		});
+
+		it("it should error for over-indented 2nd block in 06-bad-siblings.view", ()=> {
+			expect({messages}).toContainMessage({
+				rule: "W1",
+				level: "error",
+				location: "file:06-bad-siblings.view/view:06_bad_siblings"
 			});
 		});
 
