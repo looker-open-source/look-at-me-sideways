@@ -30,7 +30,7 @@ jobs:
       with:
         node-version: '22.x'
     - name: Install LAMS
-      run: npm install -g @looker/look-at-me-sideways@5
+      run: npm install -g @looker/look-at-me-sideways@7
     - name: Run LAMS
       # output=github-job-summary is available as of LAMS v5. Older versions can use output=lines
       run: lams --output=github-job-summary

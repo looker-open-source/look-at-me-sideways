@@ -139,11 +139,11 @@ async function evaluateProject(project, options, {console, process, fs, get, bui
 
 	const allRulesDocUrl = 'https://github.com/looker-open-source/look-at-me-sideways/blob/master/docs/all-rules.md';
 	if (!project.manifest) {
-		const msgText = `No project manifest available in which to find rule declarations/settings. As of LAMS v3, built-in rules must be opted-in to. See ${allRulesDocUrl}`;
+		const msgText = `No project manifest available in which to find rule declarations/settings. For \`lams lint\`, built-in rules must be opted-in to. See ${allRulesDocUrl}`;
 		logProgress(` > ${msgText}`);
 		messages.push({rule: 'LAMS5', level: 'info', location: 'project', description: msgText});
 	} else if (!project.manifest.rule) {
-		const msgText = `No rules specified in manifest. As of LAMS v3, built-in rules must be opted-in to. See ${allRulesDocUrl}`;
+		const msgText = `No rules specified in manifest. For \`lams lint\`, built-in rules must be opted-in to. See ${allRulesDocUrl}`;
 		logProgress(` > ${msgText}`);
 		messages.push({rule: 'LAMS5', level: 'info', location: 'manifest', description: msgText});
 	}

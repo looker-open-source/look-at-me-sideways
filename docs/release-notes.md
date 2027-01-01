@@ -233,3 +233,21 @@ Patches:
 - Added support for `doc_url`, `enabled: [lint|analyze]` on rule declarations.
 - Added parser disk caching (`--cache-dir`, `--no-cache`) and automatic `$strings` skipping when `W1` is inactive.
 - Fixed loading `.json` manifest files via `--manifest` and `--manifest-defaults` (previously misdetected as LookML files).
+
+# 7.0
+
+⚡ icons below indicate breaking changes.
+
+- ⚡ Updated `lookml-parser` to `^10.1.1`. This introduces breaking LookML parsing and representation changes:
+	- ⚡ Default `source` file glob broadened from `**/{*.model,*.explore,*.view,manifest}.lkml` to `**/*.lkml` (custom `.lkml` files such as `*.layer.lkml` are now parsed by default).
+	- ⚡ Constant interpolation (`constants: true`) is now enabled by default in assembled models.
+	- ⚡ Per-object/file parser metadata keys `error`/`errors`/`info` are now `$`-prefixed (`$error`, `$errors`, `$info`), and `$`-prefixed / JS-reserved property names use `$_` encoding.
+	- ⚡ YAML LookML dashboard files (`*.dashboard.lookml`) now pass through their parsed YAML array structure as-is (e.g. `$.model.*.dashboard.*.*.elements.*`).
+	- Fixed disk cache eviction and deduplication on large projects.
+	- Exposes `project.inclusions` (`byModel`, `byFile`) metadata by default.
+	- See the [`lookml-parser` changelog](https://github.com/fabio-looker/node-lookml-parser/blob/master/changelog.md) for all changes and details.
+- Added new rules
+	- `P5`: `INVALID_PROPERTY_FOR_SCOPE` parser validation finding
+	- `P6`: `REFINEMENT_AFTER_FINAL` parser validation finding
+	- `M1`: Flags `include` directives that match zero LookML files.
+	- `V2`: Flags views included into a model that are not referenced by any explore, join, `extends`, or SQL expression in that model.

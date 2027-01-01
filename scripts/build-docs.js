@@ -235,7 +235,14 @@ favicon: img/logo.png
 <!-- This file is generated, and any manual changes will be overwritten. See scripts/build-docs.js -->
 # Opting In to Built-in Rules
 
-As of LAMS v3, built-in rules must be opted in to via your project's manifest (except \`P0\` and \`P1\`, which are enabled by default). Since the rules are opinionated, you should pick and choose the ones that make sense for your project.
+Built-in rule defaults depend on which LAMS command you run:
+
+- **\`lams lint\` (CI gate)**: Built-in rules are **opt-in** via your project's manifest (except \`P0\` and \`P1\`, which are enabled by default). Pick and choose the rules that make sense for your team's CI checks.
+- **\`lams analyze\` (project analysis)**: All built-in rules are **enabled by default** (except \`W1\`) unless explicitly disabled in your manifest (e.g. \`enabled: no\`).
+
+You can also scope any rule to a single mode with \`enabled: [lint]\` or \`enabled: [analyze]\`, or inspect effective rule configuration with \`lams rules\`.
+
+The snippets below are provided as a ready-to-use copy-and-paste starting point to opt in to all currently available built-in rules (remove or comment out any you do not want to enforce).
 
 ## LookML (\`manifest.lkml\`)
 

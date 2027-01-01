@@ -1,0 +1,8 @@
+{
+	"id": "m1",
+	"category": "models",
+	"order": 1,
+	"shortSummary": "Include directives should match files",
+	"tags": ["Model maintainability"],
+	"summary": "Model and file `include` directives should match at least one LookML file"
+}

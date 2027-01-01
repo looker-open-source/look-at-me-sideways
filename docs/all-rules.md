@@ -4,7 +4,14 @@ favicon: img/logo.png
 <!-- This file is generated, and any manual changes will be overwritten. See scripts/build-docs.js -->
 # Opting In to Built-in Rules
 
-As of LAMS v3, built-in rules must be opted in to via your project's manifest (except `P0` and `P1`, which are enabled by default). Since the rules are opinionated, you should pick and choose the ones that make sense for your project.
+Built-in rule defaults depend on which LAMS command you run:
+
+- **`lams lint` (CI gate)**: Built-in rules are **opt-in** via your project's manifest (except `P0` and `P1`, which are enabled by default). Pick and choose the rules that make sense for your team's CI checks.
+- **`lams analyze` (project analysis)**: All built-in rules are **enabled by default** (except `W1`) unless explicitly disabled in your manifest (e.g. `enabled: no`).
+
+You can also scope any rule to a single mode with `enabled: [lint]` or `enabled: [analyze]`, or inspect effective rule configuration with `lams rules`.
+
+The snippets below are provided as a ready-to-use copy-and-paste starting point to opt in to all currently available built-in rules (remove or comment out any you do not want to enforce).
 
 ## LookML (`manifest.lkml`)
 
@@ -28,6 +35,7 @@ As of LAMS v3, built-in rules must be opted in to via your project's manifest (e
 #rule: F12{} # No conflicting field aliases
 ## Views
 #rule: V1{} # Avoid orphaned views
+#rule: V2{} # Avoid unused views included in models
 ## Transformations & Tables
 #rule: T1{} # Triggers use datagroups
 #rule: T2{} # Primary keys in DT
@@ -46,6 +54,8 @@ As of LAMS v3, built-in rules must be opted in to via your project's manifest (e
 #rule: E6{} # FK joins are m:1
 #rule: E7{} # Explore label 25-char max
 #rule: E8{} # Correct NOT NULL / -NULL in explore filters
+## Models
+#rule: M1{} # Include directives should match files
 ## Hierarchy
 #rule: H1{} # Hoist identifiers
 #rule: H2{} # Group fields
@@ -68,6 +78,8 @@ As of LAMS v3, built-in rules must be opted in to via your project's manifest (e
 #rule: P2{} # Duplicate singular property errors
 #rule: P3{} # Invalid property type errors
 #rule: P4{} # Missing required property errors
+#rule: P5{} # Invalid property for scope errors
+#rule: P6{} # Refinement after final errors
 ```
 
 ## YAML (for `manifest` CLI / config)
@@ -92,6 +104,7 @@ rule:
   F12: {} # No conflicting field aliases
   # Views
   V1: {} # Avoid orphaned views
+  V2: {} # Avoid unused views included in models
   # Transformations & Tables
   T1: {} # Triggers use datagroups
   T2: {} # Primary keys in DT
@@ -112,6 +125,8 @@ rule:
   E6: {} # FK joins are m:1
   E7: {} # Explore label 25-char max
   E8: {} # Correct NOT NULL / -NULL in explore filters
+  # Models
+  M1: {} # Include directives should match files
   # Hierarchy
   H1: {} # Hoist identifiers
   H2: {} # Group fields
@@ -134,4 +149,6 @@ rule:
   P2: {} # Duplicate singular property errors
   P3: {} # Invalid property type errors
   P4: {} # Missing required property errors
+  P5: {} # Invalid property for scope errors
+  P6: {} # Refinement after final errors
 ```
