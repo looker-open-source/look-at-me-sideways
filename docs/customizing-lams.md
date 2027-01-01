@@ -40,21 +40,13 @@ rule:
 
 ```
 
-### Rule Sandbox & Ad-Hoc Evaluation
-
-You can quickly experiment with custom rule definitions in the [Rule Sandbox](tools/rule-sandbox), or run a one-off LIYAD expression directly against a local LookML project from the CLI using `lams eval`:
-
-```bash
-lams eval --match="$.model.*" --expr='(=== ::match:connection "prod")'
-```
-
 ### Rule Reference
 
 Here is what each part of the rule definition means:
 
 - **Rule name:** Any LookML name for this rule. This name is included in LAMS usage reporting, if you have opted in to it. Names composed of a single letter followed by a number are reserved for future LAMS usage.
 - **allow_exemptions:** (Optional) A yesno value that indicates whether to respect rule exemption declarations. (Default: yes)
-- **description:** (Optional) A succint human-readable description, which will be shown to developers in LAMS' output
+- **description:** (Optional) A succinct human-readable description, which will be shown to developers in LAMS' output
 - **doc_url:** (Optional) A URL pointing to internal or external documentation for the rule (surfaced by `lams rules`).
 - **enabled:** (Optional) A yesno value (`yes`/`no`) or a list of CLI modes (`[lint]`, `[analyze]`) indicating when to run the rule. (Default: yes)
 - **pass_existing:** (Optional) A yesno value that, when run with `--baseline`, passes pre-existing findings for this rule and fails CI only on newly introduced errors. (Default: no)
@@ -68,10 +60,6 @@ Here is what each part of the rule definition means:
     - `project`: The entire LookML project, in case you need to further reference any data from it within each match
     - `options`: An object containing any options defined in the rule configuration.
     - `before_all`: An object mapping each `before_all` block name to its pre-computed value (if any `before_all` blocks are defined).
-- **before_all:** (Optional) One or more named blocks (`before_all: my_index { ... }`) that run **once** before per-match `expr_rule` evaluation, allowing you to pre-compute shared state or lookup indexes in O(n) time instead of repeating O(n²) scans per match. Each block supports:
-  - `expr_init`: (Optional) A Liyad expression receiving `(project options)` that returns the initial value (or the final value when no reducer is used).
-  - `match`: A JSONPath expression selecting nodes to fold over (required when `expr_reduce` is provided).
-  - `expr_reduce`: (Optional) A Liyad expression receiving `(acc match path project options)` that returns the updated accumulator for each matched node.
   - **Return value**
     - **true** - If your expression returns true, the test will be passed
     - **false** - If your expression returns false, the test will be failed
@@ -79,9 +67,13 @@ Here is what each part of the rule definition means:
     - **object** - (Beta) An object can be returned, specifying any of the following properties: level (`error`/`info`/`verbose`), exempt, path, location, description, rule
     - **array of objects** - (Beta) Like the above, but in case you need to emit multiple messages per match
     - The return formats marked Beta are not expected to change, but are currently untested and may change slightly for compatibility reasons without a major semver update
-  - **Language functions** - The FN Docs tab in [Rule Sandbox](tools/rule-sandbox) has a list of all available top-level functions. And, see [expression examples below](#expression-examples) for some common and useful ones!
+  - **Syntax, functions, and testing:** See [Writing & Testing Liyad Expressions](#writing--testing-liyad-expressions) below.
+- **before_all:** (Optional) One or more named blocks (`before_all: my_index { ... }`) that run **once** before per-match `expr_rule` evaluation, allowing you to pre-compute shared state or lookup indexes in O(n) time instead of repeating O(n²) scans per match. Each block supports:
+  - `expr_init`: (Optional) A Liyad expression receiving `(project options)` that returns the initial value (or the final value when no reducer is used).
+  - `match`: A JSONPath expression selecting nodes to fold over (required when `expr_reduce` is provided).
+  - `expr_reduce`: (Optional) A Liyad expression receiving `(acc match path project options)` that returns the updated accumulator for each matched node.
 
-Security Disclaimer: Expression evaluation is powered by the [Liyad](https://github.com/shellyln/liyad) library. It both intends to prevent escalation of privleges, and, unlike Javascript evaluation, theoretically *can* do so. ([See my writeup on this](https://fabio-looker.github.io/data/2019-10-15-lams-customization-update/)). However, it is still a very new project, so evaluate it accordingly.
+Security Disclaimer: Expression evaluation is powered by the [Liyad](https://github.com/shellyln/liyad) library. It both intends to prevent escalation of privileges, and, unlike Javascript evaluation, theoretically *can* do so. ([See my writeup on this](https://fabio-looker.github.io/data/2019-10-15-lams-customization-update/)). However, it is still a very new project, so evaluate it accordingly.
 
 ### Rule Matching
 
@@ -103,23 +95,33 @@ Note that while you can use unrooted paths to match things a bit more concisely 
 | `$.model.*.view.*[dimension,measure].*`     | All dimensions and all measures across all models |
 | `$.model[?(@.persist_for)]`                 | All models that declare persist_for               |
 
-### Expression Examples
+### Writing & Testing Liyad Expressions
 
-See our [LIYAD rules agent skill](https://github.com/looker-open-source/look-at-me-sideways/blob/master/.agents/skills/liyad-rules/SKILL.md) for a practical reference.
+There are four main ways to learn, write, and test Liyad expressions for LAMS:
 
-#### Equality
+- **Liyad Rules Skill:** Read our concise [Liyad rules cheat sheet](https://github.com/looker-open-source/look-at-me-sideways/blob/master/.agents/skills/liyad-rules/SKILL.md) (also bundled in the npm package at `.agents/skills/liyad-rules/SKILL.md`) for property access, built-in helpers, control flow, and common gotchas—handy for both humans and coding agents.
+- **CLI Ad-Hoc Evaluation (`lams eval`):** Test a one-off expression directly against a local LookML project without modifying `manifest.lkml`:
+  ```bash
+  lams eval --match="$.model.*" --expr='(=== ::match:connection "prod")'
+  ```
+- **Rule Sandbox:** Experiment interactively in the browser with the [Rule Sandbox](tools/rule-sandbox), which includes an **FN Docs** tab listing all available top-level functions.
+- **Highlighted Examples:** Browse the common patterns immediately below.
+
+#### Expression Examples
+
+##### Equality
 
 ```lisp
  (=== ::match:value_format_name "usd")
 ```
 
-#### Presence
+##### Presence
 
 ```lisp
  (!== ::match:type undefined)
 ```
 
-#### String matching
+##### String matching
 
 E.g., does the label start with "Is" or "Has"? (Note that `$match` is a function, and `match` is the matched value)
 
@@ -130,7 +132,7 @@ E.g., does the label start with "Is" or "Has"? (Note that `$match` is a function
 ))
 ```
 
-#### Boolean And
+##### Boolean And
 
 ```lisp
 ($all
@@ -139,7 +141,7 @@ E.g., does the label start with "Is" or "Has"? (Note that `$match` is a function
 )
 ```
 
-#### Boolean Or
+##### Boolean Or
 
 ```lisp
 ($any
@@ -149,14 +151,14 @@ E.g., does the label start with "Is" or "Has"? (Note that `$match` is a function
 )
 ```
 
-#### Sequential steps
+##### Sequential steps
 
 ```lisp
 ($let myvar (+ ::match:foo "_bar") )
 (=== myvar "foo_bar")
 ```
 
-### Lambdas and Iteration
+##### Lambdas and Iteration
 
 ```lisp
 ($let urls ($map links (-> (link) ::link:url)))
@@ -167,7 +169,7 @@ E.g., does the label start with "Is" or "Has"? (Note that `$match` is a function
 )
 ```
 
-### Accessing JavaScript methods
+##### Accessing JavaScript methods
 
 The below example calls JavaScript's native String.prototype.localeCompare method for sorting:
 
