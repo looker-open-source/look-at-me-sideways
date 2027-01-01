@@ -48,7 +48,9 @@ function getViewSqlStrings(view) {
 				? dt.create_process.sql_step
 				: [dt.create_process.sql_step];
 			for (const step of steps) {
-				if (step && typeof step.sql === 'string') {
+				if (typeof step === 'string') {
+					sqls.push(step);
+				} else if (step && typeof step.sql === 'string') {
 					sqls.push(step.sql);
 				}
 			}

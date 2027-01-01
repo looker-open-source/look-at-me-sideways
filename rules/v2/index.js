@@ -65,7 +65,7 @@ function collectReferencedViewsByModel(project) {
 				const steps = dt.create_process && dt.create_process.sql_step;
 				const stepList = Array.isArray(steps) ? steps : (steps ? [steps] : []);
 				for (const step of stepList) {
-					addSqlTableNameRefs(refs, step && step.sql);
+					addSqlTableNameRefs(refs, typeof step === 'string' ? step : (step && step.sql));
 				}
 			}
 			for (const ft of ['dimension', 'dimension_group', 'measure', 'filter', 'parameter']) {

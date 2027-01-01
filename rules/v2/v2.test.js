@@ -85,5 +85,25 @@ describe('Rules', () => {
 				location: 'model:m1/view:ghost_alias',
 			});
 		});
+
+		it('recognizes ${view.SQL_TABLE_NAME} references inside create_process.sql_step', () => {
+			const project = parse(`
+				model: m1 {
+					explore: my_pdt {}
+					view: my_pdt {
+						derived_table: {
+							create_process: {
+								sql_step: CREATE TABLE \${SQL_TABLE_NAME} AS SELECT * FROM \${step_source.SQL_TABLE_NAME} ;;
+							}
+						}
+					}
+					view: step_source {
+						sql_table_name: step_source ;;
+					}
+				}
+			`);
+			const result = rule(project);
+			expect(result).not.toContainMessage({rule: 'V2', level: 'error'});
+		});
 	});
 });
