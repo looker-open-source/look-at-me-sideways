@@ -56,19 +56,7 @@
 	<summary><b><a href="#k1">K1.</a></b> Views should define 1 or more "Primary Key Dimensions" following a naming convention of <code>pk{n}_{key_name}</code>...</summary>
 	<p>..., where n is the total number of columns that form the primary key, and which may be omitted if it is 1, and key_name is any descriptive name.</p>
 
-	<p><b>Note:</b> This applies to "regular" views that describe an underlying table, i.e. through a
-
-	<code>sql_table_name</code>
-
-	<p>,</p>
-
-	<code>derived_table</code>
-
-	<p>, or implicit table name. In some cases, you may have a "field-only view", which would be joined using `</p>
-
-	<code>join: {sql: ;;}</code>
-
-	<p>`, for which this rule would not apply.</p></p>
+	<p><b>Note:</b> This applies to "regular" views that describe an underlying table, i.e. through a <code>sql_table_name</code>, <code>derived_table</code>, or implicit table name. In some cases, you may have a "field-only view", which would be joined using `<code>join: {sql: ;;}</code>`, for which this rule would not apply.</p>
 
 	<p><b>Rationale:</b> With this naming convention, anyone creating a join can conclusively find the correct logic without having to investigate:</p>
 
@@ -189,11 +177,7 @@
 	</details>
 <details id="k7">
 	<summary><b><a href="#k7">K7.</a></b> Views should declare exactly one <code>primary_key</code> dimension</summary>
-	<p>...unless the view declares that it has no primary key via a
-
-	<code>pk0_</code>
-
-	<p>named dimension.</p></p>
+	<p>...unless the view declares that it has no primary key via a <code>pk0_</code> named dimension.</p>
 
 	<code class="bad block">
 		# Missing a primary_key:yes dimension
@@ -242,11 +226,7 @@
 	</details>
 <details id="k8">
 	<summary><b><a href="#k8">K8.</a></b> The <code>primary_key</code> dimension must use or be the Primary Key Dimension(s)</summary>
-	<p>In the case of a simple, 1-column primary key, this simply means the Primary Key Dimension and the
-
-	<code>primary_key:yes</code>
-
-	<p>dimension are the same dimension</p></p>
+	<p>In the case of a simple, 1-column primary key, this simply means the Primary Key Dimension and the <code>primary_key:yes</code> dimension are the same dimension</p>
 
 	<code class="good block">
 		view: users {
@@ -259,15 +239,7 @@
 		}
 		</code>
 
-	<p>However, for composite primary keys, you should ensure that the
-
-	<code>primary_key:yes</code>
-
-	<p>dimension uses all of the Primary Key Dimensions in its</p>
-
-	<code>sql</code>
-
-	<p>:</p></p>
+	<p>However, for composite primary keys, you should ensure that the <code>primary_key:yes</code> dimension uses all of the Primary Key Dimensions in its <code>sql</code>:</p>
 
 	<code class="good block">
 		view: memberships {
@@ -347,15 +319,7 @@
 	}
 	</code>
 
-	<p><b>Note:</b> The <a href="https://docs.looker.com/reference/filter-expressions">LookML filter syntax</a> for "is not null" varies depending on the type of the field. For strings, use
-
-	<code>-NULL</code>
-
-	<p>. For numbers, use</p>
-
-	<code>NOT NULL</code>
-
-	<p>.</p></p>
+	<p><b>Note:</b> The <a href="https://docs.looker.com/reference/filter-expressions">LookML filter syntax</a> for "is not null" varies depending on the type of the field. For strings, use <code>-NULL</code>. For numbers, use <code>NOT NULL</code>.</p>
 	</details>
 <details id="f4">
 	<summary><b><a href="#f4">F4.</a></b> Non-hidden fields should have descriptions</summary>
@@ -364,34 +328,14 @@
 	</details>
 <details id="f8">
 	<summary><b><a href="#f8">F8.</a></b> Numeric fields of type <code>number</code> that appear to be IDs or USD currency should specify <code>value_format_name</code>.</summary>
-	<p>Non-hidden fields with
-
-	<code>type: number</code>
-
-	<p>that represent numeric IDs or USD currency should specify an appropriate</p>
-
-	<code>value_format_name</code>
-
-	<p>(unless a custom</p>
-
-	<code>value_format</code>
-
-	<p>is already set):</p></p>
+	<p>Non-hidden fields with <code>type: number</code> that represent numeric IDs or USD currency should specify an appropriate <code>value_format_name</code> (unless a custom <code>value_format</code> is already set):</p>
 
 	<ul>
 		<li>Use <code>value_format_name: id</code> for numeric ID fields (detected from <code>primary_key: yes</code> or ID-related keywords in the field's name, <code>label</code>, or <code>description</code>).</li>
 		<li>Use <code>value_format_name: usd</code> or <code>usd_0</code> for USD currency fields (detected from USD-related keywords in the field's name, <code>label</code>, or <code>description</code>).</li>
 	</ul>
 
-	<p><b>Rationale:</b> By default, Looker formats
-
-	<code>type: number</code>
-
-	<p>fields with thousand separators (e.g.,</p>
-
-	<code>12,345</code>
-
-	<p>) and no currency symbol, which is undesirable for numeric IDs and ambiguous for currency amounts.</p></p>
+	<p><b>Rationale:</b> By default, Looker formats <code>type: number</code> fields with thousand separators (e.g., <code>12,345</code>) and no currency symbol, which is undesirable for numeric IDs and ambiguous for currency amounts.</p>
 
 	<code class="bad block">
 	view: orders {
@@ -423,16 +367,8 @@
 	</details>
 <details id="f9">
 	<summary><b><a href="#f9">F9.</a></b> Field labels should be no longer than 30 characters</summary>
-	<p>Long field names or labels are truncated in Looker's Explore field picker and visualization legends, making them harder for users to scan and distinguish. Keep field labels concise (30 characters or fewer by default), and use
-
-	<code>description</code>
-
-	<p>for longer explanations.</p>
-	<p><b>Note:</b> In LAMS, you can customize the max length for this rule by setting a</p>
-
-	<code>maxLength</code>
-
-	<p>option associated with this rule in your manifest file.</p></p>
+	<p>Long field names or labels are truncated in Looker's Explore field picker and visualization legends, making them harder for users to scan and distinguish. Keep field labels concise (30 characters or fewer by default), and use <code>description</code> for longer explanations.</p>
+	<p><b>Note:</b> In LAMS, you can customize the max length for this rule by setting a <code>maxLength</code> option associated with this rule in your manifest file.</p>
 
 	<code class="good block">
 	dimension: order_status {
@@ -464,16 +400,8 @@
 	</details>
 <details id="f10">
 	<summary><b><a href="#f10">F10.</a></b> <code>suggest_explore</code> and <code>suggest_dimension</code> must reference available explores and dimensions in the model</summary>
-	<p>When a field uses
-
-	<code>suggest_explore</code>
-
-	<p>or</p>
-
-	<code>suggest_dimension</code>
-
-	<p>to source filter suggestions, Looker's validator may not catch cases where the referenced explore, joined view, or dimension is unavailable in the model.</p>
-	<p>Ensure that:</p></p>
+	<p>When a field uses <code>suggest_explore</code> or <code>suggest_dimension</code> to source filter suggestions, Looker's validator may not catch cases where the referenced explore, joined view, or dimension is unavailable in the model.</p>
+	<p>Ensure that:</p>
 
 	<ul>
 		<li>If <code>suggest_explore</code> is specified, that explore exists in the model, and any <code>suggest_dimension</code> (qualified as <code>view_name.dimension_name</code> or unqualified within the current view) is available in that explore and exists in the target view.</li>
@@ -512,15 +440,7 @@
 	</details>
 <details id="f11">
 	<summary><b><a href="#f11">F11.</a></b> Filtered measures should use <code>"-NULL"</code> for string fields and <code>"NOT NULL"</code> for numeric fields</summary>
-	<p>Looker filter expressions handle
-
-	<code>"NOT NULL"</code>
-
-	<p>and</p>
-
-	<code>"-NULL"</code>
-
-	<p>differently depending on the target field's data type:</p></p>
+	<p>Looker filter expressions handle <code>"NOT NULL"</code> and <code>"-NULL"</code> differently depending on the target field's data type:</p>
 
 	<ul>
 		<li><b>String fields</b> (<code>type: string</code>, <code>type: zipcode</code>, or default untyped dimensions): <code>"-NULL"</code> checks for SQL <code>IS NOT NULL</code>, whereas <code>"NOT NULL"</code> matches the literal string <code>'NOT NULL'</code>.</li>
@@ -528,15 +448,7 @@
 		<li><b>Date &amp; timestamp fields</b> (<code>type: time</code> / <code>type: date</code>, e.g., <code>created_date</code> or <code>created_time</code>): Both <code>"NOT NULL"</code> and <code>"-NULL"</code> compile to <code>IS NOT NULL</code>. Note that <code>raw</code> timeframes (<code>*_raw</code>) cannot be used in filters; filter on a non-raw timeframe such as <code>*_date</code> or <code>*_time</code> instead.</li>
 	</ul>
 
-	<p>See also rule <a href="#e8">E8</a> for Explore
-
-	<code>always_filter</code>
-
-	<p>and</p>
-
-	<code>conditionally_filter</code>
-
-	<p>.</p></p>
+	<p>See also rule <a href="#e8">E8</a> for Explore <code>always_filter</code> and <code>conditionally_filter</code>.</p>
 
 	<code class="good block">
 	measure: active_emails {
@@ -562,15 +474,7 @@
 	</details>
 <details id="f12">
 	<summary><b><a href="#f12">F12.</a></b> Field aliases should not conflict with other aliases or field names</summary>
-	<p>Field
-
-	<code>alias</code>
-
-	<p>declarations allow renaming fields while preserving backward compatibility for existing Explores, Looks, and Dashboards. If an alias collides with another field's name or another field's alias in the same view (including expanded</p>
-
-	<code>dimension_group</code>
-
-	<p>timeframes or duration intervals), Looker's field resolution becomes ambiguous.</p></p>
+	<p>Field <code>alias</code> declarations allow renaming fields while preserving backward compatibility for existing Explores, Looks, and Dashboards. If an alias collides with another field's name or another field's alias in the same view (including expanded <code>dimension_group</code> timeframes or duration intervals), Looker's field resolution becomes ambiguous.</p>
 
 	<code class="bad block">
 	view: orders {
@@ -610,15 +514,7 @@
 <details id="v1">
 	<summary><b><a href="#v1">V1.</a></b> Non-abstract views declared in files should be included in at least one model</summary>
 	<p>Views declared in LookML files that are not included in any model are dead code that adds maintenance burden and confusion. Remove unused views or include them in the appropriate model.</p>
-	<p>Abstract base views (
-
-	<code>extension: required</code>
-
-	<p>) and view refinements (</p>
-
-	<code>+view_name</code>
-
-	<p>) are excluded from this check.</p></p>
+	<p>Abstract base views (<code>extension: required</code>) and view refinements (<code>+view_name</code>) are excluded from this check.</p>
 	</details>
 
 <h1 id="derived-tables">Transformations & Tables</h1>
@@ -626,11 +522,7 @@
 <p><b>Note:</b> These rules may seem hard to comply with at first. Although they may represent a large change from your usual way of writing SQL, the change also brings a large positive impact.</p>
 <details id="t1">
 	<summary><b><a href="#t1">T1.</a></b> Triggered PDTs should use datagroups</summary>
-	<p><b>Rationale:</b>
-
-	<code>sql_trigger_value</code>
-
-	<p>is an older construct and can have subtle timing issues when multiple tables interact.</p></p>
+	<p><b>Rationale:</b> <code>sql_trigger_value</code> is an older construct and can have subtle timing issues when multiple tables interact.</p>
 	</details>
 <details id="t2">
 	<summary><b><a href="#t2">T2.</a></b> Every derived table, CTE, or subquery should SELECT a set of primary key columns</summary>
@@ -1171,20 +1063,8 @@
 	</details>
 <details id="t16">
 	<summary><b><a href="#t16">T16.</a></b> Persisted derived tables should not be instantiated across multiple models unless they intentionally use `_model._name` in Liquid</summary>
-	<p>When a persisted derived table (PDT) is included into multiple models (for example via broad wildcard
-
-	<code>include: "*.view.lkml"</code>
-
-	<p>statements), Looker's regenerator builds and stores duplicate copies of the table across models, increasing warehouse cost and regenerator contention.</p>
-	<p>Scope model</p>
-
-	<code>include</code>
-
-	<p>statements so each PDT is instantiated in only one model. If per-model materialization is intentional, reference</p>
-
-	<code>{{_model._name}}</code>
-
-	<p>in Liquid inside the derived table SQL to exempt it from this rule.</p></p>
+	<p>When a persisted derived table (PDT) is included into multiple models (for example via broad wildcard <code>include: "*.view.lkml"</code> statements), Looker's regenerator builds and stores duplicate copies of the table across models, increasing warehouse cost and regenerator contention.</p>
+	<p>Scope model <code>include</code> statements so each PDT is instantiated in only one model. If per-model materialization is intentional, reference <code>{{_model._name}}</code> in Liquid inside the derived table SQL to exempt it from this rule.</p>
 	</details>
 
 <h1 id="explores">Explores</h1>
@@ -1208,56 +1088,12 @@
 	}
 	</code>
 
-	<p><b>Note:</b> Sometimes you may want to make joins dynamic using
-
-	<code>_in_query</code>
-
-	<p>. This requires you to reference fields to join on IF the view is</p>
-
-	<code>_in_query</code>
-
-	<p>but NOT use the substitution operator since that forces the view to be in the query.</p></p>
+	<p><b>Note:</b> Sometimes you may want to make joins dynamic using <code>_in_query</code>. This requires you to reference fields to join on IF the view is <code>_in_query</code> but NOT use the substitution operator since that forces the view to be in the query.</p>
 	</details>
 <details id="e2">
 	<summary><b><a href="#e2">E2.</a></b> The "one" table in any join should be joined on equality constraints on all of the Primary Key Dimensions</summary>
 	<p>This is relevant for any 1:1, 1:m, m:1, 1:0or1 joins. In other words, any non-many-to-many join (which you should only be using with great caution).</p>
-	<p>By default (
-
-	<code>strict_mode: no</code>
-
-	<p>), E2 accepts joins constrained on</p>
-
-	<code>pk{n}_</code>
-
-	<p>dimensions, a</p>
-
-	<code>primary_key: yes</code>
-
-	<p>dimension (including composite primary key dimensions whose</p>
-
-	<code>sql</code>
-
-	<p>combines multiple referenced columns), or all columns in a derived table's</p>
-
-	<code>GROUP BY</code>
-
-	<p>or</p>
-
-	<code>SELECT DISTINCT</code>
-
-	<p>list. Set</p>
-
-	<code>options: { strict_mode: yes }</code>
-
-	<p>in</p>
-
-	<code>manifest.lkml</code>
-
-	<p>to require the</p>
-
-	<code>pk{n}_</code>
-
-	<p>naming convention.</p></p>
+	<p>By default (<code>strict_mode: no</code>), E2 accepts joins constrained on <code>pk{n}_</code> dimensions, a <code>primary_key: yes</code> dimension (including composite primary key dimensions whose <code>sql</code> combines multiple referenced columns), or all columns in a derived table's <code>GROUP BY</code> or <code>SELECT DISTINCT</code> list. Set <code>options: { strict_mode: yes }</code> in <code>manifest.lkml</code> to require the <code>pk{n}_</code> naming convention.</p>
 
 	<code class="good block">
 	join: users {
@@ -1382,24 +1218,8 @@
 	</details>
 <details id="e6">
 	<summary><b><a href="#e6">E6.</a></b> If using a <code>foreign_key</code> based join, do not use a *-to-many relationship</summary>
-	<p><b>Note:</b> Specifying join logic using
-
-	<code>sql_on</code>
-
-	<p>is usually preferred to using</p>
-
-	<code>foreign_key</code>
-
-	<p>, as</p>
-
-	<code>sql_on</code>
-
-	<p>is more general-purpose.</p>
-	<p>If you do use</p>
-
-	<code>foreign_key</code>
-
-	<p>to specify your join logic, Looker will implicitly join this declared foreign key against the primary key of the joined table. As such, the resulting join should be a many_to_one join (or rarely one_to_one if you use the primary key of the base view as the foreign key in the join)</p></p>
+	<p><b>Note:</b> Specifying join logic using <code>sql_on</code> is usually preferred to using <code>foreign_key</code>, as <code>sql_on</code> is more general-purpose.</p>
+	<p>If you do use <code>foreign_key</code> to specify your join logic, Looker will implicitly join this declared foreign key against the primary key of the joined table. As such, the resulting join should be a many_to_one join (or rarely one_to_one if you use the primary key of the base view as the foreign key in the join)</p>
 
 	<code class="bad block">
 	explore: orders {
@@ -1469,15 +1289,7 @@
 	</details>
 <details id="e8">
 	<summary><b><a href="#e8">E8.</a></b> Explore <code>always_filter</code> and <code>conditionally_filter</code> should use <code>"-NULL"</code> for string fields and <code>"NOT NULL"</code> for numeric fields</summary>
-	<p>Looker filter expressions handle
-
-	<code>"NOT NULL"</code>
-
-	<p>and</p>
-
-	<code>"-NULL"</code>
-
-	<p>differently depending on the target field's data type:</p></p>
+	<p>Looker filter expressions handle <code>"NOT NULL"</code> and <code>"-NULL"</code> differently depending on the target field's data type:</p>
 
 	<ul>
 		<li><b>String fields</b> (<code>type: string</code>, <code>type: zipcode</code>, or default untyped dimensions): <code>"-NULL"</code> checks for SQL <code>IS NOT NULL</code>, whereas <code>"NOT NULL"</code> matches the literal string <code>'NOT NULL'</code>.</li>
@@ -1513,11 +1325,7 @@
 	<p><b>Rationale:</b> This provides a visual hint to explore users about the subject and structure of each view.</p>
 	<p>For views without primary keys or identifiers, there are no fields to hoist. If a view declares 0 primary keys via a <a href="#k1">pk-naming convention</a>, LAMS will not require any hoisting.</p>
 	<p><b>Note: </b>LAMS will not identify <i>which</i> fields should be hoisted, just suggest that some should be hoisted when none are found.</p>
-	<p><b>Note: </b>LAMS configuration can specify different prefixes/sufixes to use instead of the suggested square brackets by specifying the desired characters in </code>prefix</code> and
-
-	<code>suffix</code>
-
-	<p>options. Simply make sure to use a prefix that sorts higher than other typically used characters</p></p>
+	<p><b>Note: </b>LAMS configuration can specify different prefixes/sufixes to use instead of the suggested square brackets by specifying the desired characters in </code>prefix</code> and <code>suffix</code> options. Simply make sure to use a prefix that sorts higher than other typically used characters</p>
 
 	<code class="block">
 	# Providing a custom format in manifest.lkml
@@ -1636,180 +1444,32 @@
 <details id="s1">
 	<summary><b><a href="#s1">S1.</a></b> Limit the number of models in a LookML project (default max: 100 in lint/CI, 25 in analyze/AI)</summary>
 	<p>Too many models in a single LookML project increases LookML validation time, deployment overhead, and developer cognitive load.</p>
-	<p>Default maximum:
-
-	<code>100</code>
-
-	<p>in</p>
-
-	<code>lams lint</code>
-
-	<p>(CI) and</p>
-
-	<code>25</code>
-
-	<p>in</p>
-
-	<code>lams analyze</code>
-
-	<p>(AI). Override via</p>
-
-	<code>options: { max: &lt;number&gt; }</code>
-
-	<p>.</p></p>
+	<p>Default maximum: <code>100</code> in <code>lams lint</code> (CI) and <code>25</code> in <code>lams analyze</code> (AI). Override via <code>options: { max: &lt;number&gt; }</code>.</p>
 	</details>
 <details id="s2">
 	<summary><b><a href="#s2">S2.</a></b> Limit the number of explores in each model, ignoring hidden state (default max: 100 in lint/CI, 25 in analyze/AI)</summary>
 	<p>Models with too many explores (including hidden explores) slow down LookML compilation and validation and make models harder to maintain.</p>
-	<p>Default maximum:
-
-	<code>100</code>
-
-	<p>in</p>
-
-	<code>lams lint</code>
-
-	<p>(CI) and</p>
-
-	<code>25</code>
-
-	<p>in</p>
-
-	<code>lams analyze</code>
-
-	<p>(AI). Override via</p>
-
-	<code>options: { max: &lt;number&gt; }</code>
-
-	<p>.</p></p>
+	<p>Default maximum: <code>100</code> in <code>lams lint</code> (CI) and <code>25</code> in <code>lams analyze</code> (AI). Override via <code>options: { max: &lt;number&gt; }</code>.</p>
 	</details>
 <details id="s3">
 	<summary><b><a href="#s3">S3.</a></b> Limit the number of views included in each model (default max: 400 in lint/CI, 100 in analyze/AI)</summary>
-	<p>Including too many views into a single model (often caused by broad wildcard
-
-	<code>include: "*.view.lkml"</code>
-
-	<p>patterns) inflates LookML compilation memory and validator latency.</p>
-	<p>Default maximum:</p>
-
-	<code>400</code>
-
-	<p>in</p>
-
-	<code>lams lint</code>
-
-	<p>(CI) and</p>
-
-	<code>100</code>
-
-	<p>in</p>
-
-	<code>lams analyze</code>
-
-	<p>(AI). Override via</p>
-
-	<code>options: { max: &lt;number&gt; }</code>
-
-	<p>.</p></p>
+	<p>Including too many views into a single model (often caused by broad wildcard <code>include: "*.view.lkml"</code> patterns) inflates LookML compilation memory and validator latency.</p>
+	<p>Default maximum: <code>400</code> in <code>lams lint</code> (CI) and <code>100</code> in <code>lams analyze</code> (AI). Override via <code>options: { max: &lt;number&gt; }</code>.</p>
 	</details>
 <details id="s4">
 	<summary><b><a href="#s4">S4.</a></b> Limit the number of fields in each view, ignoring hidden state (default max: 400 in lint/CI, 100 in analyze/AI)</summary>
 	<p>Views with too many fields (including hidden fields) slow down LookML compilation and Explore metadata loading and are difficult to maintain.</p>
-	<p>Default maximum:
-
-	<code>400</code>
-
-	<p>in</p>
-
-	<code>lams lint</code>
-
-	<p>(CI) and</p>
-
-	<code>100</code>
-
-	<p>in</p>
-
-	<code>lams analyze</code>
-
-	<p>(AI). Override via</p>
-
-	<code>options: { max: &lt;number&gt; }</code>
-
-	<p>.</p></p>
+	<p>Default maximum: <code>400</code> in <code>lams lint</code> (CI) and <code>100</code> in <code>lams analyze</code> (AI). Override via <code>options: { max: &lt;number&gt; }</code>.</p>
 	</details>
 <details id="s5">
 	<summary><b><a href="#s5">S5.</a></b> Limit independent materialization triggers (trigger datagroups + independently triggered PDTs and aggregate tables) per model (default max: 8 in lint/CI, 4 in analyze/AI)</summary>
-	<p>Each independent materialization trigger (a
-
-	<code>datagroup</code>
-
-	<p>with</p>
-
-	<code>sql_trigger</code>
-
-	<p>/</p>
-
-	<code>interval_trigger</code>
-
-	<p>, or a PDT/aggregate table with its own</p>
-
-	<code>sql_trigger_value</code>
-
-	<p>/</p>
-
-	<code>interval_trigger</code>
-
-	<p>) adds periodic polling queries to Looker's regenerator. Consolidate shared refresh schedules into a small number of</p>
-
-	<code>datagroup</code>
-
-	<p>definitions.</p>
-	<p>Default maximum:</p>
-
-	<code>8</code>
-
-	<p>in</p>
-
-	<code>lams lint</code>
-
-	<p>(CI) and</p>
-
-	<code>4</code>
-
-	<p>in</p>
-
-	<code>lams analyze</code>
-
-	<p>(AI). Override via</p>
-
-	<code>options: { max: &lt;number&gt; }</code>
-
-	<p>.</p></p>
+	<p>Each independent materialization trigger (a <code>datagroup</code> with <code>sql_trigger</code>/<code>interval_trigger</code>, or a PDT/aggregate table with its own <code>sql_trigger_value</code>/<code>interval_trigger</code>) adds periodic polling queries to Looker's regenerator. Consolidate shared refresh schedules into a small number of <code>datagroup</code> definitions.</p>
+	<p>Default maximum: <code>8</code> in <code>lams lint</code> (CI) and <code>4</code> in <code>lams analyze</code> (AI). Override via <code>options: { max: &lt;number&gt; }</code>.</p>
 	</details>
 <details id="s6">
 	<summary><b><a href="#s6">S6.</a></b> Limit triggered materializations (triggered PDTs and aggregate tables) per model (default max: 100 in lint/CI, 25 in analyze/AI)</summary>
 	<p>Large numbers of triggered persisted derived tables and materialized aggregate tables in a model can saturate Looker's regenerator queue and drive up data warehouse build costs.</p>
-	<p>Default maximum:
-
-	<code>100</code>
-
-	<p>in</p>
-
-	<code>lams lint</code>
-
-	<p>(CI) and</p>
-
-	<code>25</code>
-
-	<p>in</p>
-
-	<code>lams analyze</code>
-
-	<p>(AI). Override via</p>
-
-	<code>options: { max: &lt;number&gt; }</code>
-
-	<p>.</p></p>
+	<p>Default maximum: <code>100</code> in <code>lams lint</code> (CI) and <code>25</code> in <code>lams analyze</code> (AI). Override via <code>options: { max: &lt;number&gt; }</code>.</p>
 	</details>
 
 <h1 id="whitespace">Whitespace</h1>
@@ -1817,61 +1477,13 @@
 <details id="w1">
 	<summary><b><a href="#w1">W1.</a></b> Block Indentation</summary>
 	<p>Each LookML block within a file should add one level of indentation for any inner line breaks, except for the line containing the block's closing brace, which should be at the prior indentation.</p>
-	<p>Note: Indentation inside list and maplist properties (
-
-	<code>[...]</code>
-
-	<p>, such as</p>
-
-	<code>fields</code>
-
-	<p>,</p>
-
-	<code>timeframes</code>
-
-	<p>, or</p>
-
-	<code>filters</code>
-
-	<p>) is intentionally not enforced for historical compatibility.</p></p>
+	<p>Note: Indentation inside list and maplist properties (<code>[...]</code>, such as <code>fields</code>, <code>timeframes</code>, or <code>filters</code>) is intentionally not enforced for historical compatibility.</p>
 	</details>
 
 <h1 id="parser-errors">Parser Errors & Validation</h1>
 <details id="p">
 	<summary><b><a href="#p">P.</a></b> LookML files should parse without parser or schema validation errors.</summary>
-	<p>The parser rule surfaces errors reported by
-
-	<code>lookml-parser</code>
-
-	<p>.</p>
-
-	<code>P0</code>
-
-	<p>and</p>
-
-	<code>P1</code>
-
-	<p>are enabled by default (unless disabled via</p>
-
-	<code>rule: P { enabled: no }</code>
-
-	<p>); schema validation errors (</p>
-
-	<code>P2</code>
-
-	<p>–</p>
-
-	<code>P4</code>
-
-	<p>) require opting in via</p>
-
-	<code>rule: P {}</code>
-
-	<p>in</p>
-
-	<code>manifest.lkml</code>
-
-	<p>:</p></p>
+	<p>The parser rule surfaces errors reported by <code>lookml-parser</code>. <code>P0</code> and <code>P1</code> are enabled by default (unless disabled via <code>rule: P { enabled: no }</code>); schema validation errors (<code>P2</code>–<code>P4</code>) require opting in via <code>rule: P {}</code> in <code>manifest.lkml</code>:</p>
 
 	<ul>
 		<li id="p0"><b><a href="#p0">P0.</a></b> <code>PARSE_ERROR</code> — Generic parser error other than the specific codes below (enabled by default).</li>
