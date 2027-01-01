@@ -2,6 +2,7 @@
 	"id": "t3",
 	"category": "derived-tables",
 	"order": 3,
+	"tags": ["Query performance"],
 	"shortSummary": "Table views require filter or row-count test",
 	"subRuleShortSummaries": {
 		"T3.1": "Table views require filter or row-count test",

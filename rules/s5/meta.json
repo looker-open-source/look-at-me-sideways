@@ -1,0 +1,10 @@
+{
+	"id": "s5",
+	"category": "scalability",
+	"order": 5,
+	"shortSummary": "Limit independent materialization triggers per model",
+	"tags": ["Query performance", "Model maintainability"],
+	"defaultOptions": {"max": 8},
+	"analyzeOptions": {"max": 4},
+	"summary": "Limit independent materialization triggers (trigger datagroups + independently triggered PDTs and aggregate tables) per model (default max: 8 in lint/CI, 4 in analyze/AI)"
+}

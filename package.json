@@ -1,13 +1,13 @@
 {
   "name": "@looker/look-at-me-sideways",
-  "version": "6.0.1",
+  "version": "6.1.0",
   "description": "A judgmental little LookML linter >_>",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "bin": {
-    "lams": "./cli.js"
+    "lams": "cli.js"
   },
   "scripts": {
     "test": "jest",

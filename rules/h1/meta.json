@@ -2,6 +2,7 @@
 	"id": "h1",
 	"category": "hierarchy",
 	"order": 1,
+	"tags": ["Explore UX"],
 	"shortSummary": "Hoist identifiers",
 	"summary": "Hoist identifier dimensions via labeling"
 }

@@ -33,16 +33,28 @@ function ruleFn(match, project, ruleConfig) {
 	const exception = e && (e.exception || e.error && e.error.exception) || {};
 	const filePath = e && (e.filePath || e.$file_path);
 	const context = e && e.context || exception.context;
-	const code = e && e.code || (exception.name === 'SyntaxError' ? 'SYNTAX_ERROR' : 'PARSE_ERROR');
+	const rawMsg = e && e.message || exception.message || e;
+	const msgText = typeof rawMsg === 'object' ? JSON.stringify(rawMsg) : String(rawMsg || '');
+	const rawCode = e && e.code;
+	const code = (rawCode && rawCode !== 'PARSE_ERROR')
+		? rawCode
+		: ((exception.name === 'SyntaxError' || /\bParse error @\d+,\d+/.test(msgText)) ? 'SYNTAX_ERROR' : (rawCode || 'PARSE_ERROR'));
 	const ruleId = CODE_TO_RULE[code] || 'P0';
 
 	const manifestRules = project && project.manifest && project.manifest.rule || {};
 	const subRuleConfig = manifestRules[ruleId];
+	const mode = ruleConfig.mode || 'lint';
 	const enabled = subRuleConfig
-		? subRuleConfig.enabled !== false
-		: ruleConfig._defaultOnly
-			? DEFAULT_ENABLED_RULES.has(ruleId)
-			: true;
+		? (subRuleConfig.enabled === false
+			? false
+			: Array.isArray(subRuleConfig.enabled)
+				? subRuleConfig.enabled.map((v) => String(v).toLowerCase()).includes(mode)
+				: true)
+		: mode === 'analyze'
+			? true
+			: ruleConfig._defaultOnly
+				? DEFAULT_ENABLED_RULES.has(ruleId)
+				: true;
 	if (!enabled) {
 		return true;
 	}
@@ -51,8 +63,8 @@ function ruleFn(match, project, ruleConfig) {
 		rule: ruleId,
 		location: loc`file:${filePath}`,
 		level: 'error',
-		description: `Parsing error: ${e && e.message || exception.message || e}`,
-		path: filePath,
+		description: `Parsing error: ${msgText}`,
+		file: filePath,
 		...(context ? {hint: context} : {}),
 	};
 }

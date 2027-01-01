@@ -5,9 +5,10 @@
 LAMS is a style guide and linter for [Looker](https://looker.com/)'s LookML data modeling language. It is designed to help a team of developers to produce more maintainable LookML projects.
 
 - The [style guide](https://looker-open-source.github.io/look-at-me-sideways/rules.html) alone can help your project, even without enforcement by the linter.
-- The linter comes with a number of built-in rules from the style guide.
-- The linter also allows you to conveniently specify custom rules to enforce.
-- The linter can be deployed to enforce rules for all commits to your master branch.
+- The linter comes with a number of [built-in rules](https://looker-open-source.github.io/look-at-me-sideways/all-rules)) from the style guide.
+- The linter also allows you to conveniently specify [custom rules]((https://looker-open-source.github.io/look-at-me-sideways/customizing-lams)) to enforce.
+- The linter can be [deployed to CI]((https://looker-open-source.github.io/look-at-me-sideways/github-action)) to enforce rules for all commits to your master branch.
+- The analyze command can provide an agent with a fast and informative summary of issues acoss your project
 
 Interested? See a video of LAMS in action!
 
@@ -17,6 +18,7 @@ Interested? See a video of LAMS in action!
 
 - [Functionality & Features](#functionality--features)
 	- [Built-in Linter Rules](#built-in-linter-rules)
+	- [CLI Commands](#cli-commands)
 	- [Rule Exemptions](#rule-exemptions)
 	- [Custom Rules](#custom-rules)
 	- [Output](#output)
@@ -37,6 +39,14 @@ As of LAMS v3, you must opt-in via your [manifest](#manifest-configurations) to 
 ### Custom Rules
 
 In addition to linting against its [style guide](https://looker-open-source.github.io/look-at-me-sideways/rules.html), LAMS also lets you specify your own rules. See [Customizing LAMS](https://looker-open-source.github.io/look-at-me-sideways/customizing-lams).
+
+### CLI Commands
+
+- `lams help [command]`: Show CLI help (also available via `--help` / `-h`).
+- `lams` / `lams lint`: CI-first mode runs opt-in rules from `manifest.lkml`.
+- `lams analyze`: Agent-first mode runs all non-opted-out rules, with a compact markdown summary to stdout and full-detail NDJSON results to a temporary directory for additional querying.
+- `lams eval`: Runs a single ad-hoc LIYAD rule (`--match`, `--expr`).
+- `lams rules [ID...]`: Lists built-in and custom rules, evaluates effective manifest configuration, looks up details and docs for specific rule IDs (e.g. `lams rules T1 F12`).
 
 ### Rule Exemptions
 
@@ -99,13 +109,19 @@ The remaining examples were prepared for v1 of LAMS, though updating them for v2
 
 ### Command-line arguments
 
-- **output** - A comma-separated string of output modes from among: `lines` (default), `github-job-summary`, `markdown`, `markdown-developer`, `jenkins`, `legacy-cli`, or (BETA) `add-exemptions`
+- **output** - A comma-separated string of output modes from among: `lines` (default for `lint`), `eval-lines` (default for `eval`), `agent` (default for `analyze`), `json`, `ndjson`, `github-job-summary`, `markdown`, `markdown-developer`, `jenkins`, `legacy-cli`, or (BETA) `add-exemptions`
 - **source** - A glob specifying which files to read. Defaults to `**/{*.model,*.explore,*.view,manifest}.lkml`.
 - **cwd** - A path for LAMS to use as its current working directory. Useful if you are not invoking lams from your LookML repo directory.
 - **project-name** - An optional name for the project, used to generate links back to the project in mardown output. Specifying this in manifest.lkml is preferred.
 - **manifest-defaults** - A file path or JSON-encoded object of default manifest values which may be overriden by the project manifest. The target file may be a lkml file, JSON file, or a YAML file if the `js-yaml` optional peer dependency is installed.
 - **manifest** - A file path or JSON-encoded object of manifest values that override values set by the project manifest. The target file may be a lkml file, JSON file, or a YAML file if the `js-yaml` optional peer dependency is installed.
-- **verbose** - Set to also output `verbose` level messages, for output modes that support it (`lines`)
+- **git-ref** - Parse LookML at one or a comma-separated sequence of git refs (use `WORKING_TREE` for the current working directory). Computes pairwise diffs across refs unless `--baseline` is set.
+- **baseline** - Diffs the target ref(s) against a baseline git ref.
+- **pass-existing** - In `lint` (CI) mode with `--baseline`, pass pre-existing errors and fail only on newly introduced errors.
+- **focus** - One or more comma-separated JSONPath prefixes to favor when choosing sample findings in `agent` output mode.
+- **results-file** / **max-results-files** - Override the Tier 2 NDJSON output path in `agent` output mode, or control how many auto-generated per-run files are retained in the OS temp dir (default: `10`).
+- **cache-dir** / **no-cache** - Configure or disable parser disk caching (defaults to the OS temp dir).
+- **verbose** - Set to also output `verbose` level messages, for output modes that support it (`lines`, `agent`, `json`, `ndjson`)
 - **date-output** - Set to "none" to skip printing the date at the top of the `issues.md` file.
 - **allow-custom-rules** - Experimental and not recommended. Used to approve the running of **Javascript-based** custom rules. DO NOT USE TO RUN UNTRUSTED CODE. See [custom rules](https://looker-open-source.github.io/look-at-me-sideways/customizing-lams) for details.
 

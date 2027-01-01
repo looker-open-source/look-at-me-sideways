@@ -2,6 +2,7 @@
 	"id": "f3",
 	"category": "other-fields",
 	"order": 3,
+	"tags": ["Data correctness", "Query performance"],
 	"shortSummary": "Count fields filtered",
 	"summary": "All type:count measures should specify a filter"
 }

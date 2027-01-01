@@ -1,0 +1,8 @@
+{
+	"id": "t16",
+	"category": "derived-tables",
+	"order": 16,
+	"shortSummary": "Avoid PDT rebuild fanout across models",
+	"tags": ["Query performance", "Model maintainability"],
+	"summary": "Persisted derived tables should not be instantiated across multiple models unless they intentionally use `_model._name` in Liquid"
+}

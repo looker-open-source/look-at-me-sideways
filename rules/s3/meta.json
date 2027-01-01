@@ -1,0 +1,10 @@
+{
+	"id": "s3",
+	"category": "scalability",
+	"order": 3,
+	"shortSummary": "Limit views per model",
+	"tags": ["Model maintainability", "Query performance"],
+	"defaultOptions": {"max": 400},
+	"analyzeOptions": {"max": 100},
+	"summary": "Limit the number of views included in each model (default max: 400 in lint/CI, 100 in analyze/AI)"
+}

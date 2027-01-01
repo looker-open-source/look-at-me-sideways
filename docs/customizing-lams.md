@@ -40,9 +40,13 @@ rule:
 
 ```
 
-### Rule Sandbox
+### Rule Sandbox & Ad-Hoc Evaluation
 
-You can quickly experiment with custom rule definitions in the [Rule Sandbox](tools/rule-sandbox)
+You can quickly experiment with custom rule definitions in the [Rule Sandbox](tools/rule-sandbox), or run a one-off LIYAD expression directly against a local LookML project from the CLI using `lams eval`:
+
+```bash
+lams eval --match="$.model.*" --expr='(=== ::match:connection "prod")'
+```
 
 ### Rule Reference
 
@@ -51,7 +55,10 @@ Here is what each part of the rule definition means:
 - **Rule name:** Any LookML name for this rule. This name is included in LAMS usage reporting, if you have opted in to it. Names composed of a single letter followed by a number are reserved for future LAMS usage.
 - **allow_exemptions:** (Optional) A yesno value that indicates whether to respect rule exemption declarations. (Default: yes)
 - **description:** (Optional) A succint human-readable description, which will be shown to developers in LAMS' output
-- **enabled:** (Optional) A yesno value that indicates whether to use the rule. (Default: yes)
+- **doc_url:** (Optional) A URL pointing to internal or external documentation for the rule (surfaced by `lams rules`).
+- **enabled:** (Optional) A yesno value (`yes`/`no`) or a list of CLI modes (`[lint]`, `[analyze]`) indicating when to run the rule. (Default: yes)
+- **pass_existing:** (Optional) A yesno value that, when run with `--baseline`, passes pre-existing findings for this rule and fails CI only on newly introduced errors. (Default: no)
+- **tags:** (Optional) A list of tags used to group findings in `lams analyze` and filter in `lams rules`.
 - **options:** (Optional) An object containing rule-specific key-value pairs that further specify rule behavior. Typically relevant for built-in rules that wish to allow for some degree of flexibility.
 - **match:** A [JSONpath expression](https://www.npmjs.com/package/jsonpath-plus) that describes which LookML constructs to check. This usually matches multiple times within the project, and the rule is checked once for each such match. See [Rule Matching](#rule-matching) below for more details and example match patterns.
 - **expr_rule:** A [Liyad](https://github.com/shellyln/liyad) expression that defines the logic of the rule.
@@ -69,7 +76,7 @@ Here is what each part of the rule definition means:
     - **true** - If your expression returns true, the test will be passed
     - **false** - If your expression returns false, the test will be failed
     - **string** - If your expression returns a string, your test will be failed, and the string will be used as a description/message
-    - **object** - (Beta) An object can be returned, specifying any of the following properties: level (info/warn/error), exempt, path, location, description, rule
+    - **object** - (Beta) An object can be returned, specifying any of the following properties: level (`error`/`info`/`verbose`), exempt, path, location, description, rule
     - **array of objects** - (Beta) Like the above, but in case you need to emit multiple messages per match
     - The return formats marked Beta are not expected to change, but are currently untested and may change slightly for compatibility reasons without a major semver update
   - **Language functions** - The FN Docs tab in [Rule Sandbox](tools/rule-sandbox) has a list of all available top-level functions. And, see [expression examples below](#expression-examples) for some common and useful ones!

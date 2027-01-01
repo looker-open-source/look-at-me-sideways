@@ -3,11 +3,13 @@
 	"category": "parser-errors",
 	"order": 1,
 	"defaultEnabled": true,
+	"defaultEnabledSubRules": ["P0", "P1"],
+	"tags": ["Data correctness", "Model maintainability"],
 	"subRules": ["P0", "P1", "P2", "P3", "P4"],
 	"shortSummary": "Parser & schema validation errors",
 	"subRuleShortSummaries": {
-		"P0": "Generic parser errors (default enabled)",
-		"P1": "LookML syntax errors (default enabled)",
+		"P0": "Generic parser errors",
+		"P1": "LookML syntax errors",
 		"P2": "Duplicate singular property errors",
 		"P3": "Invalid property type errors",
 		"P4": "Missing required property errors"

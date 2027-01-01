@@ -1,0 +1,2 @@
+<p>When a persisted derived table (PDT) is included into multiple models (for example via broad wildcard <code>include: "*.view.lkml"</code> statements), Looker's regenerator builds and stores duplicate copies of the table across models, increasing warehouse cost and regenerator contention.</p>
+<p>Scope model <code>include</code> statements so each PDT is instantiated in only one model. If per-model materialization is intentional, reference <code>{{_model._name}}</code> in Liquid inside the derived table SQL to exempt it from this rule.</p>

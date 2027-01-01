@@ -218,3 +218,19 @@ Patches:
 Patches:
 
 - v6.0.1 - Fixed rule `W1` falsely reporting indentation errors on non-first sibling blocks and list properties after the `lookml-parser` v9 update ([Issue #262](https://github.com/looker-open-source/look-at-me-sideways/issues/262))
+
+# 6.1
+
+- Added structured CLI subcommands: `lams lint` (default), `lams analyze`, `lams eval`, `lams rules`, and `lams help`, plus `--help` on root and every subcommand.
+	- `lams analyze` - Agent-first mode with rules enabled by default and a two-tier output: a compact markdown summary to stdout plus full-detail NDJSON results in the OS temp dir for further querying.
+	- Added `lams rules [ID...]` to list built-in and custom rules, evaluate manifest-informed effective rule state, and lookup detailed rule information.
+- Added `--git-ref=<ref[,ref...]>` and `--baseline=<ref>` support for single-ref, pairwise multi-ref, and baseline-relative diffs (`(+X, -Y)` unique error paths), plus `--pass-existing` and per-rule `pass_existing: yes` for incremental CI adoption.
+- Added new rules
+	- `T16`: Flags persisted derived tables instantiated across multiple models
+	- `V1`: Flags non-abstract views declared in files that are not included in any model.
+	- `S*`: Scalability rules `S1`-`S6` with configurable thresholds. Models per project (`S1`), explores per model (`S2`), views per model (`S3`), fields per view (`S4`), independent materialization triggers per model (`S5`), and triggered materializations per model (`S6`).
+- Added `--git-ref=<ref[,ref...]>` and `--baseline=<ref>` support for single-ref, pairwise multi-ref, and baseline-relative diffs (`(+X, -Y)` unique error paths), plus `--pass-existing` and per-rule `pass_existing: yes` for incremental CI adoption.
+- Added shared `eval-lines`, `json`, and `ndjson` outputters alongside existing output modes.
+- Added support for `doc_url`, `enabled: [lint|analyze]` on rule declarations.
+- Added parser disk caching (`--cache-dir`, `--no-cache`) and automatic `$strings` skipping when `W1` is inactive.
+- Fixed loading `.json` manifest files via `--manifest` and `--manifest-defaults` (previously misdetected as LookML files).

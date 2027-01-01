@@ -1,0 +1,10 @@
+{
+	"id": "s2",
+	"category": "scalability",
+	"order": 2,
+	"shortSummary": "Limit explores per model",
+	"tags": ["Model maintainability", "Query performance"],
+	"defaultOptions": {"max": 100},
+	"analyzeOptions": {"max": 25},
+	"summary": "Limit the number of explores in each model, ignoring hidden state (default max: 100 in lint/CI, 25 in analyze/AI)"
+}

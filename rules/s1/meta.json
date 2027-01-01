@@ -1,0 +1,10 @@
+{
+	"id": "s1",
+	"category": "scalability",
+	"order": 1,
+	"shortSummary": "Limit models per project",
+	"tags": ["Model maintainability", "Query performance"],
+	"defaultOptions": {"max": 100},
+	"analyzeOptions": {"max": 25},
+	"summary": "Limit the number of models in a LookML project (default max: 100 in lint/CI, 25 in analyze/AI)"
+}

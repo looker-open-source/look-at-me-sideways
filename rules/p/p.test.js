@@ -132,17 +132,30 @@ describe('Rules', () => {
 			expect(result).toContainMessage({rule: 'P4', level: 'error', location: 'file:req.view.lkml'});
 		});
 
-		it('should only surface P0 and P1 when running in default-only mode', async () => {
+		it('should only surface P0 and P1 when running in default-only lint mode', async () => {
 			const project = await parseFiles({
 				source: '**/*.lkml',
 				cwd: path.join(__dirname, 'test-project'),
 				fileOutput: 'by-name',
 			});
-			const result = rule(project, {_defaultOnly: true});
+			const result = rule(project, {_defaultOnly: true, mode: 'lint'});
 			expect(result).toContainMessage({rule: 'P1', level: 'error', location: 'file:syntax.view.lkml'});
 			expect(result).not.toContainMessage({rule: 'P2', level: 'error'});
 			expect(result).not.toContainMessage({rule: 'P3', level: 'error'});
 			expect(result).not.toContainMessage({rule: 'P4', level: 'error'});
+		});
+
+		it('should surface all parser validation errors by default in analyze mode', async () => {
+			const project = await parseFiles({
+				source: '**/*.lkml',
+				cwd: path.join(__dirname, 'test-project'),
+				fileOutput: 'by-name',
+			});
+			const result = rule(project, {_defaultOnly: true, mode: 'analyze'});
+			expect(result).toContainMessage({rule: 'P1', level: 'error', location: 'file:syntax.view.lkml'});
+			expect(result).toContainMessage({rule: 'P2', level: 'error', location: 'file:dup.view.lkml'});
+			expect(result).toContainMessage({rule: 'P3', level: 'error', location: 'file:type.view.lkml'});
+			expect(result).toContainMessage({rule: 'P4', level: 'error', location: 'file:req.view.lkml'});
 		});
 
 		it('should filter out sub-rules disabled via manifest (e.g. rule: P3 { enabled: no })', async () => {
