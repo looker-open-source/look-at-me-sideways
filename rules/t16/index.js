@@ -17,7 +17,7 @@ const IS_PERSISTED_DT_EXPR = `
 const HAS_MODEL_NAME_LIQUID_EXPR = `
 	($let rawSteps ($get? dt "create_process" "sql_step"))
 	($let steps ($if ($is-array rawSteps) rawSteps ($if rawSteps ($list rawSteps) ($list ))))
-	($let stepSqls ($join ($map steps (-> (s) (?? ($get? s "sql") ""))) "\\n"))
+	($let stepSqls ($join ($map steps (-> (s) ($if ($is-string s) s (?? ($get? s "sql") "")))) "\\n"))
 	($let allSql ($concat (?? ($get? dt "sql") "") "\\n" (?? ($get? dt "sql_create") "") "\\n" stepSqls))
 	($boolean ($match "\\\\{\\\\{[^}]*_model\\\\._name[^}]*\\\\}\\\\}|\\\\{%[^%]*_model\\\\._name[^%]*%\\\\}" allSql))
 `;

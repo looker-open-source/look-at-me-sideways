@@ -32,7 +32,7 @@ Interested? See a video of LAMS in action!
 
 The linter comes with built-in rules that can enforce some rules from the [style guide](https://looker-open-source.github.io/look-at-me-sideways/rules.html).
 
-As of LAMS v3, you must opt-in via your [manifest](#manifest-configurations) to use the built-in rules. Since the rules are opinionated, you likely want to pick and choose the ones that make sense for you.
+For `lams lint` (CI), built-in rules are opt-in via your [manifest](#manifest-configuration) (except `P0` and `P1`), so you can pick and choose the ones that make sense for your team. For `lams analyze`, all built-in rules (except `W1`) run by default unless disabled in your manifest.
 
 > **[See all available built-in rules (LookML & YAML opt-in snippets)](https://looker-open-source.github.io/look-at-me-sideways/all-rules)** (source: [docs/all-rules.md](docs/all-rules.md))
 
@@ -92,7 +92,7 @@ Regardless of which example you follow, we recommend pinning your LAMS version t
 - **Local Interactive Usage** - To use LAMS with the least overhead for simple interactive local use and testing:
 
 ```bash
-npm install -g @looker/look-at-me-sideways@5
+npm install -g @looker/look-at-me-sideways@7
 cd <your-lookml-project>
 lams
 ```
@@ -110,7 +110,7 @@ The remaining examples were prepared for v1 of LAMS, though updating them for v2
 ### Command-line arguments
 
 - **output** - A comma-separated string of output modes from among: `lines` (default for `lint`), `eval-lines` (default for `eval`), `agent` (default for `analyze`), `json`, `ndjson`, `github-job-summary`, `markdown`, `markdown-developer`, `jenkins`, `legacy-cli`, or (BETA) `add-exemptions`
-- **source** - A glob specifying which files to read. Defaults to `**/{*.model,*.explore,*.view,manifest}.lkml`.
+- **source** - A glob specifying which files to read. Defaults to `**/*.lkml`.
 - **cwd** - A path for LAMS to use as its current working directory. Useful if you are not invoking lams from your LookML repo directory.
 - **project-name** - An optional name for the project, used to generate links back to the project in mardown output. Specifying this in manifest.lkml is preferred.
 - **manifest-defaults** - A file path or JSON-encoded object of default manifest values which may be overriden by the project manifest. The target file may be a lkml file, JSON file, or a YAML file if the `js-yaml` optional peer dependency is installed.

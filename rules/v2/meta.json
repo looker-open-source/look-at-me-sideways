@@ -1,0 +1,8 @@
+{
+	"id": "v2",
+	"category": "views",
+	"order": 2,
+	"shortSummary": "Avoid unused views included in models",
+	"tags": ["Model maintainability", "Query performance"],
+	"summary": "Views included in a model should be referenced by an explore, join, extends, or SQL expression in that model"
+}

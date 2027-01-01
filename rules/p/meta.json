@@ -5,14 +5,16 @@
 	"defaultEnabled": true,
 	"defaultEnabledSubRules": ["P0", "P1"],
 	"tags": ["Data correctness", "Model maintainability"],
-	"subRules": ["P0", "P1", "P2", "P3", "P4"],
+	"subRules": ["P0", "P1", "P2", "P3", "P4", "P5", "P6"],
 	"shortSummary": "Parser & schema validation errors",
 	"subRuleShortSummaries": {
 		"P0": "Generic parser errors",
 		"P1": "LookML syntax errors",
 		"P2": "Duplicate singular property errors",
 		"P3": "Invalid property type errors",
-		"P4": "Missing required property errors"
+		"P4": "Missing required property errors",
+		"P5": "Invalid property for scope errors",
+		"P6": "Refinement after final errors"
 	},
 	"summary": "LookML files should parse without parser or schema validation errors."
 }

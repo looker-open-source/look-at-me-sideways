@@ -119,6 +119,33 @@ describe('Rules', () => {
 			});
 		});
 
+		it('should report P5 for INVALID_PROPERTY_FOR_SCOPE and P6 for REFINEMENT_AFTER_FINAL', () => {
+			let result = rule({
+				errors: [
+					{
+						code: 'INVALID_PROPERTY_FOR_SCOPE',
+						filePath: 'scope.view.lkml',
+						message: 'Property "connection" is not valid in view.',
+					},
+					{
+						code: 'REFINEMENT_AFTER_FINAL',
+						filePath: 'ref.view.lkml',
+						message: 'Cannot refine view "orders" after final: yes.',
+					},
+				],
+			});
+			expect(result).toContainMessage({
+				rule: 'P5',
+				level: 'error',
+				location: 'file:scope.view.lkml',
+			});
+			expect(result).toContainMessage({
+				rule: 'P6',
+				level: 'error',
+				location: 'file:ref.view.lkml',
+			});
+		});
+
 		it('should surface real lookml-parser validation errors (P1, P2, P3, P4) when opted in', async () => {
 			const project = await parseFiles({
 				source: '**/*.lkml',

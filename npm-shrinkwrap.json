@@ -1,19 +1,19 @@
 {
   "name": "@looker/look-at-me-sideways",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@looker/look-at-me-sideways",
-      "version": "6.1.0",
+      "version": "7.0.0",
       "license": "MIT",
       "dependencies": {
         "dot": "^1.1.3",
         "fromentries": "^1.3.2",
         "jsonpath-plus": "^10.2.0",
         "liyad": "^0.2.4",
-        "lookml-parser": "^9.3.1",
+        "lookml-parser": "^10.1.1",
         "minimist": "^1.2.6",
         "require-from-string": "^2.0.2"
       },
@@ -4190,9 +4190,9 @@
       "license": "MIT"
     },
     "node_modules/lookml-parser": {
-      "version": "9.3.1",
-      "resolved": "https://registry.npmjs.org/lookml-parser/-/lookml-parser-9.3.1.tgz",
-      "integrity": "sha512-MY9vh9Q4d6VjqyWx78kPFziYAqPMNgS1/SfBw6v2rUtfB737rZCxHiCiOijCQBoK+zDT9ghUgbHhgDhvG4Hfiw==",
+      "version": "10.1.1",
+      "resolved": "https://registry.npmjs.org/lookml-parser/-/lookml-parser-10.1.1.tgz",
+      "integrity": "sha512-2kIaXhCvFHy0P7LtfeClWf4OMgd6t44iST12T+6z4g87mdH790JjOQumiFCFGA8uidyOoblVxtbwMuflBO2uBg==",
       "license": "MIT",
       "dependencies": {
         "bluebird": "^3.5.1",
