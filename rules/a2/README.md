@@ -1,1 +1,0 @@
-<p>Reports how many persisted derived tables (PDTs) and materialized aggregate tables are instantiated across all models (since Looker rebuilds each persisted table per model in which it is included).</p>

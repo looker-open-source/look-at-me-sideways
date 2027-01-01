@@ -1,0 +1,10 @@
+{
+	"id": "s6",
+	"category": "scalability",
+	"order": 6,
+	"shortSummary": "Limit triggered materializations per model",
+	"tags": ["Query performance", "Model maintainability"],
+	"defaultOptions": {"max": 100},
+	"analyzeOptions": {"max": 25},
+	"summary": "Limit triggered materializations (triggered PDTs and aggregate tables) per model (default max: 100 in lint/CI, 25 in analyze/AI)"
+}

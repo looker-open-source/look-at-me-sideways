@@ -26,6 +26,8 @@ As of LAMS v3, built-in rules must be opted in to via your project's manifest (e
 #rule: F10{} # Valid suggest_explore / suggest_dimension
 #rule: F11{} # Correct NOT NULL / -NULL in measure filters
 #rule: F12{} # No conflicting field aliases
+## Views
+#rule: V1{} # Avoid orphaned views
 ## Transformations & Tables
 #rule: T1{} # Triggers use datagroups
 #rule: T2{} # Primary keys in DT
@@ -35,6 +37,7 @@ As of LAMS v3, built-in rules must be opted in to via your project's manifest (e
 #rule: T11{} # Assert or explicitly alias MIN/MAX/ANY
 #rule: T14{} # No Liquid/dynamic SQL in PDTs
 #rule: T15{} # Prefer UNION ALL over bare UNION
+#rule: T16{} # Avoid PDT rebuild fanout across models
 ## Explores
 #rule: E1{} # Join with subst'n operator
 #rule: E2 { options: { strict_mode: yes } } # Join on PK for "one" joins
@@ -50,17 +53,21 @@ As of LAMS v3, built-in rules must be opted in to via your project's manifest (e
 #rule: H4{} # Group more
 #rule: H5{} # Hoist main view
 #rule: H6{} # Sort-group views
+## Scalability & Size
+#rule: S1{} # Limit models per project
+#rule: S2{} # Limit explores per model
+#rule: S3{} # Limit views per model
+#rule: S4{} # Limit fields per view
+#rule: S5{} # Limit independent materialization triggers per model
+#rule: S6{} # Limit triggered materializations per model
 ## Whitespace
 #rule: W1{} # Block indentation
 ## Parser Errors & Validation
-#rule: P0{} # Generic parser errors (default enabled)
-#rule: P1{} # LookML syntax errors (default enabled)
+#rule: P0{} # Generic parser errors
+#rule: P1{} # LookML syntax errors
 #rule: P2{} # Duplicate singular property errors
 #rule: P3{} # Invalid property type errors
 #rule: P4{} # Missing required property errors
-## Project Analysis & Reporting
-#rule: A1{} # Project inventory summary
-#rule: A2{} # PDT & aggregate table instantiation
 ```
 
 ## YAML (for `manifest` CLI / config)
@@ -83,6 +90,8 @@ rule:
   F10: {} # Valid suggest_explore / suggest_dimension
   F11: {} # Correct NOT NULL / -NULL in measure filters
   F12: {} # No conflicting field aliases
+  # Views
+  V1: {} # Avoid orphaned views
   # Transformations & Tables
   T1: {} # Triggers use datagroups
   T2: {} # Primary keys in DT
@@ -92,6 +101,7 @@ rule:
   T11: {} # Assert or explicitly alias MIN/MAX/ANY
   T14: {} # No Liquid/dynamic SQL in PDTs
   T15: {} # Prefer UNION ALL over bare UNION
+  T16: {} # Avoid PDT rebuild fanout across models
   # Explores
   E1: {} # Join with subst'n operator
   E2: # Join on PK for "one" joins
@@ -109,15 +119,19 @@ rule:
   H4: {} # Group more
   H5: {} # Hoist main view
   H6: {} # Sort-group views
+  # Scalability & Size
+  S1: {} # Limit models per project
+  S2: {} # Limit explores per model
+  S3: {} # Limit views per model
+  S4: {} # Limit fields per view
+  S5: {} # Limit independent materialization triggers per model
+  S6: {} # Limit triggered materializations per model
   # Whitespace
   W1: {} # Block indentation
   # Parser Errors & Validation
-  P0: {} # Generic parser errors (default enabled)
-  P1: {} # LookML syntax errors (default enabled)
+  P0: {} # Generic parser errors
+  P1: {} # LookML syntax errors
   P2: {} # Duplicate singular property errors
   P3: {} # Invalid property type errors
   P4: {} # Missing required property errors
-  # Project Analysis & Reporting
-  A1: {} # Project inventory summary
-  A2: {} # PDT & aggregate table instantiation
 ```

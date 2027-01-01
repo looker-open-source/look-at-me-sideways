@@ -1,0 +1,2 @@
+<p>Each independent materialization trigger (a <code>datagroup</code> with <code>sql_trigger</code>/<code>interval_trigger</code>, or a PDT/aggregate table with its own <code>sql_trigger_value</code>/<code>interval_trigger</code>) adds periodic polling queries to Looker's regenerator. Consolidate shared refresh schedules into a small number of <code>datagroup</code> definitions.</p>
+<p>Default maximum: <code>8</code> in <code>lams lint</code> (CI) and <code>4</code> in <code>lams analyze</code> (AI). Override via <code>options: { max: &lt;number&gt; }</code>.</p>

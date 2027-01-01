@@ -3,48 +3,35 @@
 const defaultConsole = console;
 const defaultProcess = process;
 const path = require('path');
-const {runBuiltInRules} = require('./lib/runner/run-rules-parallel.js');
-const {getProjectTempDir, buildSummaryReport} = require('./lib/reporting/project-summary.js');
+const deepGet = require('./lib/deep-get.js');
+const {getProjectTempDir, getRunResultsFile, buildSummaryReport} = require('./lib/outputters/agent.js');
 
 /**
- * Determine whether a built-in rule should run for the given mode (`lint`, `analyze`, `summary`).
+ * Determine whether a built-in rule should run for the given mode (`lint` or `analyze`).
  *
  * @param {object} ruleMeta - Built-in rule metadata
  * @param {object=} manifestRule - Rule declaration from manifest (if any)
- * @param {string} mode - 'lint' | 'analyze' | 'summary'
- * @return {object} Status object `{run, enforcement}`
+ * @param {string} mode - 'lint' | 'analyze'
+ * @return {boolean}
  */
-function resolveBuiltInRuleStatus(ruleMeta, manifestRule, mode) {
-	if (mode === 'summary') {
-		if (ruleMeta.category === 'analysis' && manifestRule?.enabled !== false) {
-			return {run: true, enforcement: manifestRule ? 'enforced' : 'advisory'};
-		}
-		return {run: false, enforcement: 'skipped'};
-	}
-
+function shouldRunBuiltInRule(ruleMeta, manifestRule, mode) {
 	if (manifestRule) {
 		const enabled = manifestRule.enabled;
 		if (enabled === false) {
-			return {run: false, enforcement: 'skipped'};
+			return false;
 		}
 		if (Array.isArray(enabled)) {
 			const allowed = enabled.map((v) => String(v).toLowerCase());
-			return allowed.includes(mode)
-				? {run: true, enforcement: 'enforced'}
-				: {run: false, enforcement: 'skipped'};
+			return allowed.includes(mode);
 		}
-		return {run: true, enforcement: 'enforced'};
+		return true;
 	}
 
 	if (mode === 'analyze') {
-		return ruleMeta.defaultAnalyze !== false
-			? {run: true, enforcement: 'advisory'}
-			: {run: false, enforcement: 'skipped'};
+		return ruleMeta.defaultAnalyze !== false;
 	}
 
-	return ruleMeta.defaultEnabled
-		? {run: true, enforcement: 'enforced'}
-		: {run: false, enforcement: 'skipped'};
+	return Boolean(ruleMeta.defaultEnabled);
 }
 
 /**
@@ -53,8 +40,7 @@ function resolveBuiltInRuleStatus(ruleMeta, manifestRule, mode) {
  * @param {object} params
  * @return {boolean}
  */
-function mayUseW1({fs, cwd, manifestOverrides, manifestDefaults, mode}) {
-	if (mode === 'summary') return false;
+function mayUseW1({fs, cwd, manifestOverrides, manifestDefaults}) {
 	const checkText = (txt) => typeof txt === 'string' && /\bW1\b|\$strings\b/i.test(txt);
 	const checkObj = (obj) => obj && typeof obj === 'object' && (Boolean(obj.rule?.W1) || /\$strings\b/i.test(JSON.stringify(obj)));
 	if (checkText(manifestOverrides) || checkObj(manifestOverrides)) return true;
@@ -88,7 +74,10 @@ function loadBuiltInRulesMeta(fs) {
 				category: meta.category || 'other',
 				defaultEnabled: Boolean(meta.defaultEnabled),
 				defaultAnalyze: meta.defaultAnalyze !== false,
+				defaultOptions: meta.defaultOptions || null,
+				analyzeOptions: meta.analyzeOptions || null,
 				subRules: Array.isArray(meta.subRules) ? meta.subRules : [],
+				subRuleShortSummaries: meta.subRuleShortSummaries || null,
 				tags: Array.isArray(meta.tags) ? meta.tags : [],
 				shortSummary: meta.shortSummary || '',
 				summary: meta.summary || '',
@@ -104,13 +93,14 @@ function loadBuiltInRulesMeta(fs) {
  * @param {object} ctx
  * @return {Promise<object>}
  */
-async function evaluateProject(project, options, {console, process, fs, get, builtInRules, mode, workers}) {
+async function evaluateProject(project, options, {console, process, fs, get, builtInRules, mode, progressLog}) {
+	const logProgress = progressLog || ((...args) => console.log(...args));
 	const cwd = options.cwd || process.cwd();
 	const checkCustomRule = require('./lib/custom-rule/custom-rule.js');
 	let messages = [];
 
 	/* Loading project manifest settings */ {
-		console.log('Getting manifest and rule info...');
+		logProgress('Getting manifest and rule info...');
 		const loadManifest = require('./lib/loaders/manifest/manifest.js');
 		const loadManifestResult = await loadManifest(project, {
 			cwd,
@@ -135,8 +125,8 @@ async function evaluateProject(project, options, {console, process, fs, get, bui
 		|| (options.cwd || process.cwd() || '').split(path.sep).filter(Boolean).slice(-1)[0]
 		|| 'unknown_project';
 
-	console.log('> Manifest and exemptions done');
-	console.log('Checking rules... ');
+	logProgress('> Manifest and exemptions done');
+	logProgress('Checking rules... ');
 
 	const builtInRuleMap = {};
 	const builtInSubRuleMap = {};
@@ -150,11 +140,11 @@ async function evaluateProject(project, options, {console, process, fs, get, bui
 	const allRulesDocUrl = 'https://github.com/looker-open-source/look-at-me-sideways/blob/master/docs/all-rules.md';
 	if (!project.manifest) {
 		const msgText = `No project manifest available in which to find rule declarations/settings. As of LAMS v3, built-in rules must be opted-in to. See ${allRulesDocUrl}`;
-		console.log(` > ${msgText}`);
+		logProgress(` > ${msgText}`);
 		messages.push({rule: 'LAMS5', level: 'info', location: 'project', description: msgText});
 	} else if (!project.manifest.rule) {
 		const msgText = `No rules specified in manifest. As of LAMS v3, built-in rules must be opted-in to. See ${allRulesDocUrl}`;
-		console.log(` > ${msgText}`);
+		logProgress(` > ${msgText}`);
 		messages.push({rule: 'LAMS5', level: 'info', location: 'manifest', description: msgText});
 	}
 
@@ -168,9 +158,9 @@ async function evaluateProject(project, options, {console, process, fs, get, bui
 		if (manifestRule && manifestRule.custom) {
 			continue;
 		}
-		const status = resolveBuiltInRuleStatus(rMeta, manifestRule, mode);
-		ruleStatuses[rMeta.name] = status.enforcement;
-		if (status.run) {
+		const run = shouldRunBuiltInRule(rMeta, manifestRule, mode);
+		ruleStatuses[rMeta.name] = run ? 'evaluated' : 'skipped';
+		if (run) {
 			const ruleObj = manifestRule || {$name: rMeta.name, _defaultOnly: true};
 			if (manifestRule && (manifestRule.match || manifestRule.expr_rule || manifestRule.before_all || manifestRule.description)) {
 				messages.push({
@@ -179,7 +169,7 @@ async function evaluateProject(project, options, {console, process, fs, get, bui
 					description: `Rule ${rMeta.name} is a built-in rule. Some rule declaration properties (e.g. match, expr_rule, before_all) have been ignored.`,
 				});
 			}
-			builtInTasks.push({rule: ruleObj, meta: rMeta, enforcement: status.enforcement});
+			builtInTasks.push({rule: ruleObj, meta: rMeta});
 		}
 	}
 
@@ -198,36 +188,39 @@ async function evaluateProject(project, options, {console, process, fs, get, bui
 	}
 
 	const rulesDir = path.join(__dirname, 'rules');
-	const builtInResults = await runBuiltInRules(project, builtInTasks, {rulesDir, workers});
-	for (let i = 0; i < builtInResults.length; i++) {
-		const res = builtInResults[i];
-		const task = builtInTasks[i];
-		if (res.resultRule) {
-			task.rule.match = task.rule.match ?? res.resultRule.match;
-			task.rule.description = task.rule.description ?? res.resultRule.description;
-		}
-		for (const m of res.messages) {
+	for (const task of builtInTasks) {
+		logProgress('> ' + task.rule.$name);
+		try {
+			const ruleModule = require(path.join(rulesDir, task.rule.$name.toLowerCase(), 'index.js'));
+			const modeDefaultOptions = mode === 'analyze'
+				? (task.meta.analyzeOptions || task.meta.defaultOptions)
+				: task.meta.defaultOptions;
+			const res = ruleModule(project, {...task.rule, mode, defaultOptions: modeDefaultOptions});
+			if (res.rule) {
+				task.rule.match = task.rule.match ?? res.rule.match;
+				task.rule.description = task.rule.description ?? res.rule.description;
+			}
+			for (const m of res.messages || []) {
+				messages.push({...m});
+			}
+		} catch (e) {
 			messages.push({
-				...m,
-				enforcement: task.enforcement,
-				tags: task.meta.tags,
+				rule: 'LAMS1',
+				level: 'error',
+				description: `LAMS error evaluating rule ${task.rule.$name.toUpperCase()}: ${e.message || e}`,
 			});
 		}
 	}
 
 	for (const rule of customRules) {
-		console.log('> ' + rule.$name);
+		logProgress('> ' + rule.$name);
 		const customMsgs = checkCustomRule(rule, project, {console});
 		for (const m of customMsgs) {
-			messages.push({
-				...m,
-				enforcement: 'enforced',
-				tags: [],
-			});
+			messages.push({...m});
 		}
 	}
 
-	console.log('> Rules done!');
+	logProgress('> Rules done!');
 
 	// Legacy custom rules
 	if (project.manifest && project.manifest.custom_rules) {
@@ -255,7 +248,6 @@ async function evaluateProject(project, options, {console, process, fs, get, bui
 					messages = messages.concat(result.messages.map((msg) => ({
 						rule: `LCR ${u}`,
 						level: 'error',
-						enforcement: 'enforced',
 						...msg,
 					})));
 				} catch (e) {
@@ -288,61 +280,149 @@ async function evaluateProject(project, options, {console, process, fs, get, bui
 }
 
 /**
- * Diff current error findings against baseline error findings.
+ * Parse `--git-ref` and `--baseline` into a structured ref plan:
+ * - If `baseline` is set, every ref in `targets` (default `[WORKING_TREE]`) is diffed against `baseline`.
+ * - Otherwise, consecutive pairs along `targets` are diffed pairwise.
  *
- * @param {Array} currentMessages
- * @param {Array} baselineMessages
- * @return {{messages: Array, resolvedMessages: Array, gitComparison: {new: number, existing: number, resolved: number}}}
+ * @param {object} params
+ * @return {object}
  */
-function compareWithBaseline(currentMessages, baselineMessages) {
-	const keyFor = (m) => `${m.rule || ''}::${m.location || ''}::${m.description || ''}`;
-	const baselineCounts = new Map();
-	for (const m of baselineMessages) {
-		if (m.level === 'error' && !m.exempt) {
-			const k = keyFor(m);
-			baselineCounts.set(k, (baselineCounts.get(k) || 0) + 1);
+function resolveRefPlan({gitRef, baseline}) {
+	const toSpec = (raw) => {
+		const trimmed = String(raw || '').trim();
+		if (!trimmed || /^working[_-]?tree$/i.test(trimmed)) {
+			return {label: 'WORKING_TREE', gitRef: null};
 		}
-	}
+		return {label: trimmed, gitRef: trimmed};
+	};
 
-	const remainingCounts = new Map(baselineCounts);
-	let newCount = 0;
-	let existingCount = 0;
+	const targets = gitRef
+		? (Array.isArray(gitRef)
+			? gitRef.flatMap((v) => String(v).split(','))
+			: String(gitRef).split(',')).map(toSpec)
+		: [{label: 'WORKING_TREE', gitRef: null}];
 
-	const annotated = currentMessages.map((m) => {
-		if (m.level !== 'error' || m.exempt) {
+	const baselineSpec = baseline ? toSpec(baseline) : null;
+	return {baselineSpec, targets};
+}
+
+/**
+ * Attach resolved source `file` and 1-indexed `line` to messages using `project.positions`.
+ *
+ * @param {Array} messages
+ * @param {object} project
+ * @return {Array}
+ */
+function attachPositionsToMessages(messages, project) {
+	if (!project || !project.positions) return messages;
+	return messages.map((m) => {
+		if (!m || (m.file && m.line !== undefined) || !Array.isArray(m.path) || m.path.length < 2) {
 			return m;
 		}
-		const k = keyFor(m);
-		const rem = remainingCounts.get(k) || 0;
-		if (rem > 0) {
-			remainingCounts.set(k, rem - 1);
-			existingCount += 1;
-			return {...m, status: 'existing'};
+		const pos = deepGet(project.positions, [...m.path, '$p']);
+		const root = m.path[0];
+		let file = m.file;
+		let line = m.line;
+		if (root === 'file') {
+			file = file || project.file?.[m.path[1]]?.$file_path || m.path[1];
+			if (Array.isArray(pos) && pos[0] !== undefined) {
+				line = pos[0] + 1;
+			}
+		} else if (root === 'model') {
+			const model = project.model?.[m.path[1]];
+			if (Array.isArray(pos)) {
+				file = file || model?.$file_path?.[pos[0]];
+				if (pos[1] !== undefined) {
+					line = pos[1] + 1;
+				}
+			}
 		}
-		newCount += 1;
-		return {...m, status: 'new'};
+		return {
+			...m,
+			...(file ? {file} : {}),
+			...(line !== undefined ? {line} : {}),
+		};
 	});
+}
 
-	const resolvedMessages = [];
-	let resolvedCount = 0;
-	for (const m of baselineMessages) {
-		if (m.level !== 'error' || m.exempt) continue;
-		const k = keyFor(m);
-		const rem = remainingCounts.get(k) || 0;
-		if (rem > 0) {
-			remainingCounts.set(k, rem - 1);
-			resolvedCount += 1;
-			resolvedMessages.push({...m, level: 'info', status: 'resolved'});
+/**
+ * Diff error findings between two consecutive refs by unique `(rule, path, level)` tuple presence.
+ *
+ * @param {Array} prevMessages
+ * @param {Array} currMessages
+ * @param {string} fromLabel
+ * @param {string} toLabel
+ * @return {object}
+ */
+function compareRefPair(prevMessages, currMessages, fromLabel, toLabel) {
+	const pathKey = (m) => Array.isArray(m.path) ? JSON.stringify(m.path) : (m.location || '');
+	const tupleKey = (m) => `${m.rule || ''}\0${pathKey(m)}\0${m.level || ''}`;
+	const prevErrorTuples = new Map();
+	for (const m of prevMessages) {
+		if (m.level === 'error' && !m.exempt) {
+			const k = tupleKey(m);
+			if (!prevErrorTuples.has(k)) {
+				prevErrorTuples.set(k, m);
+			}
 		}
 	}
 
+	const currErrorTuples = new Map();
+	for (const m of currMessages) {
+		if (m.level === 'error' && !m.exempt) {
+			const k = tupleKey(m);
+			if (!currErrorTuples.has(k)) {
+				currErrorTuples.set(k, m);
+			}
+		}
+	}
+
+	const byRule = {};
+	const ensureRule = (r) => {
+		if (!byRule[r]) byRule[r] = {added: 0, removed: 0, existing: 0};
+		return byRule[r];
+	};
+
+	let added = 0;
+	let existing = 0;
+	for (const [k, m] of currErrorTuples.entries()) {
+		const rd = ensureRule(m.rule || 'UNKNOWN');
+		if (prevErrorTuples.has(k)) {
+			existing += 1;
+			rd.existing += 1;
+		} else {
+			added += 1;
+			rd.added += 1;
+		}
+	}
+
+	let removed = 0;
+	for (const [k, m] of prevErrorTuples.entries()) {
+		if (!currErrorTuples.has(k)) {
+			removed += 1;
+			const rd = ensureRule(m.rule || 'UNKNOWN');
+			rd.removed += 1;
+		}
+	}
+
+	const annotatedCurr = currMessages.map((m) => {
+		const base = {...m, ref: toLabel};
+		if (m.level !== 'error' || m.exempt) return base;
+		return {
+			...base,
+			status: prevErrorTuples.has(tupleKey(m)) ? 'existing' : 'new',
+		};
+	});
+
 	return {
-		messages: annotated,
-		resolvedMessages,
-		gitComparison: {
-			new: newCount,
-			existing: existingCount,
-			resolved: resolvedCount,
+		annotatedCurr,
+		diff: {
+			from: fromLabel,
+			to: toLabel,
+			added,
+			removed,
+			existing,
+			byRule,
 		},
 	};
 }
@@ -351,8 +431,8 @@ function compareWithBaseline(currentMessages, baselineMessages) {
  * LAMS main function
  *
  * @param {object}	options - options
- * @param {string=}	options.mode - Execution mode: 'lint' (default), 'analyze', or 'summary'
- * @param {string=}	options.output - Comma-separated string of output modes from among: lines (default for lint), agent (default for analyze/summary), markdown, markdown-developer, jenkins, legacy-cli, github-job-summary, add-exemptions
+ * @param {string=}	options.mode - Execution mode: 'lint' (default) or 'analyze'
+ * @param {string=}	options.output - Comma-separated string of output modes from among: lines (default for lint), agent (default for analyze), markdown, markdown-developer, jenkins, legacy-cli, github-job-summary, add-exemptions
  * @param {string=}	options.source - An optional glob specifying which files to read
  * @param {string=}	options.ignore - An optional glob specifying patterns to ignore. Defaults to `node_modules/**`
  * @param {object}	options.cwd - Override the current working directory
@@ -366,7 +446,6 @@ function compareWithBaseline(currentMessages, baselineMessages) {
  * @param {string=}	options.cacheDir - Optional parser cache directory (defaults to temp dir; pass cache:false to disable)
  * @param {boolean=} options.cache - Set false to disable parser disk caching
  * @param {string=}	options.resultsFile - Optional path for Tier 2 NDJSON results in agent output mode
- * @param {number=}	options.workers - Optional worker thread count for parallel rule evaluation
  * @param {*=}		options.allowCustomRules - Experimental option. DO NOT USE TO RUN UNTRUSTED CODE. Pass a value to allow running of externally defined JS for custom rules
  * @param {*=}		options.jenkins - Deprecated. Use `output=jenkins,markdown` insead. Indicates that LAMS is being run by Jenkins and to include the build URL from ENV variables in the markdown output
  * @param {object=} io - IO overrides, primarily for testing
@@ -394,86 +473,164 @@ module.exports = async function(
 		const tempDir = getProjectTempDir(cwd);
 		const useCache = options.cache !== false;
 		const cacheDir = useCache ? (options.cacheDir || path.join(tempDir, 'parser-cache')) : undefined;
-		const resultsFile = options.resultsFile || path.join(tempDir, 'results.ndjson');
-		const workers = options.workers !== undefined ? Number(options.workers) : 1;
+		const explicitResultsFile = Boolean(options.resultsFile);
+		const resultsFile = options.resultsFile || getRunResultsFile(cwd);
+		const maxResultsFiles = options.maxResultsFiles !== undefined ? Number(options.maxResultsFiles) : undefined;
 
+		const defaultOutput = mode === 'analyze' ? 'agent' : 'lines';
+		const outputModes =
+			options.jenkins ? 'jenkins,markdown'
+				: options.output ? options.output
+					: defaultOutput;
+		const outputList = outputModes.split(',');
+		const wantsPositions = outputList.includes('agent') || outputList.includes('ndjson') || outputList.includes('json') || outputList.includes('github-job-summary');
 		const needsStrings = options.strings !== undefined
 			? Boolean(options.strings)
-			: mayUseW1({fs, cwd, manifestOverrides: options.manifest, manifestDefaults: options.manifestDefaults, mode});
+			: mayUseW1({fs, cwd, manifestOverrides: options.manifest, manifestDefaults: options.manifestDefaults});
 
 		const baseParseOpts = {
-			source: options.source,
+			input: options.source,
 			conditionalCommentString: 'LAMS',
 			fileOutput: 'by-name',
+			modelAssembly: true,
+			extensions: true,
 			strings: needsStrings,
+			positions: wantsPositions,
 			...(cacheDir ? {cacheDir} : {cache: false}),
 			...(options.cacheMaxMb ? {cacheMaxMb: Number(options.cacheMaxMb)} : {}),
-			transformations: {
-				applyExtensionsRefinements: true,
-				removeAbstract: true,
-				...(options.transformations || {}),
-			},
+			...(options.transformations ? {transformations: options.transformations} : {}),
 			cwd,
 			globOptions: {
 				ignore,
 			},
 		};
 
-		console.log('Parsing project...');
-		const [project, baselineProject] = await Promise.all([
-			parser.parseFiles({
-				...baseParseOpts,
-				...(options.gitRef ? {gitRef: options.gitRef} : {}),
-			}),
-			options.baseline
-				? parser.parseFiles({...baseParseOpts, gitRef: options.baseline})
-				: Promise.resolve(null),
-		]);
+		const useStderrProgress = outputList.includes('agent');
+		const progressLog = (...args) => {
+			if (useStderrProgress) {
+				if (process.stderr && typeof process.stderr.write === 'function') {
+					process.stderr.write(args.join(' ') + '\n');
+				}
+			} else {
+				console.log(...args);
+			}
+		};
 
-		if (project.error) { // Fatal error
-			throw (project.error);
+		const {baselineSpec, targets} = resolveRefPlan({gitRef: options.gitRef, baseline: options.baseline});
+		const allSpecs = baselineSpec ? [baselineSpec, ...targets] : targets;
+		const hasDiff = Boolean(baselineSpec) || targets.length > 1;
+		const showRefLabels = hasDiff || Boolean(options.gitRef);
+
+		progressLog('Parsing project...');
+		const parsedProjects = await Promise.all(
+			allSpecs.map((spec) => parser.parseFiles({
+				...baseParseOpts,
+				...(spec.gitRef ? {gitRef: spec.gitRef} : {}),
+			})),
+		);
+
+		for (const p of parsedProjects) {
+			if (p.error) { // Fatal error
+				throw (p.error);
+			}
 		}
-		if (baselineProject && baselineProject.error) {
-			throw (baselineProject.error);
-		}
-		console.log('> Parsing done!');
+		progressLog('> Parsing done!');
 
 		const builtInRules = loadBuiltInRulesMeta(fs);
-		const currentEval = await evaluateProject(project, options, {console, process, fs, get, builtInRules, mode, workers});
-		messages = currentEval.messages;
+		const evalResults = [];
+		for (let i = 0; i < parsedProjects.length; i++) {
+			const res = await evaluateProject(parsedProjects[i], options, {console, process, fs, get, builtInRules, mode, progressLog});
+			const enrichedMessages = wantsPositions
+				? attachPositionsToMessages(res.messages, parsedProjects[i])
+				: res.messages;
+			evalResults.push({
+				spec: allSpecs[i],
+				project: parsedProjects[i],
+				ruleStatuses: res.ruleStatuses,
+				messages: enrichedMessages,
+			});
+		}
 
-		let gitComparison = null;
-		let resolvedMessages = [];
-		if (baselineProject) {
-			const baselineEval = await evaluateProject(baselineProject, options, {console, process, fs, get, builtInRules, mode, workers});
-			const diff = compareWithBaseline(messages, baselineEval.messages);
-			messages = diff.messages;
-			resolvedMessages = diff.resolvedMessages;
-			gitComparison = diff.gitComparison;
+		const latestEval = evalResults[evalResults.length - 1];
+		const project = latestEval.project;
+		let refDiffs = null;
+		let ndjsonMessages;
+
+		if (baselineSpec) {
+			const baseEval = evalResults[0];
+			refDiffs = [];
+			ndjsonMessages = baseEval.messages.map((m) => ({...m, ref: baseEval.spec.label}));
+			let latestAnnotated = ndjsonMessages;
+			for (let i = 1; i < evalResults.length; i++) {
+				const targetEval = evalResults[i];
+				const comparison = compareRefPair(baseEval.messages, targetEval.messages, baseEval.spec.label, targetEval.spec.label);
+				refDiffs.push(comparison.diff);
+				ndjsonMessages.push(...comparison.annotatedCurr);
+				latestAnnotated = comparison.annotatedCurr;
+			}
+			messages = latestAnnotated;
+		} else if (targets.length > 1) {
+			refDiffs = [];
+			ndjsonMessages = evalResults[0].messages.map((m) => ({...m, ref: evalResults[0].spec.label}));
+			let prevMessages = evalResults[0].messages;
+			let latestAnnotated = ndjsonMessages;
+			for (let i = 1; i < evalResults.length; i++) {
+				const curr = evalResults[i];
+				const comparison = compareRefPair(prevMessages, curr.messages, evalResults[i - 1].spec.label, curr.spec.label);
+				refDiffs.push(comparison.diff);
+				ndjsonMessages.push(...comparison.annotatedCurr);
+				latestAnnotated = comparison.annotatedCurr;
+				prevMessages = curr.messages;
+			}
+			messages = latestAnnotated;
+		} else {
+			messages = showRefLabels
+				? latestEval.messages.map((m) => ({...m, ref: latestEval.spec.label}))
+				: latestEval.messages;
+			ndjsonMessages = messages;
+		}
+
+		// Apply pass_existing (global --pass-existing or per-rule pass_existing: yes in manifest)
+		// to CI outputters & exit code gating when status === 'existing'.
+		const manifestRulesForGate = project.manifest && project.manifest.rule || {};
+		const shouldPassExisting = (m) => {
+			if (m.level !== 'error' || m.exempt || m.status !== 'existing') {
+				return false;
+			}
+			return Boolean(options.passExisting) || Boolean(manifestRulesForGate[m.rule]?.pass_existing);
+		};
+		let passedExistingCount = 0;
+		const ciMessages = messages.map((m) => {
+			if (shouldPassExisting(m)) {
+				passedExistingCount += 1;
+				return {...m, level: 'info', passedExisting: true};
+			}
+			return m;
+		});
+		if (passedExistingCount > 0) {
+			ciMessages.push({
+				rule: 'LAMS',
+				level: 'info',
+				description: `Passed ${passedExistingCount} pre-existing error(s) via pass_existing.`,
+			});
 		}
 
 		// Output
 		const outputters = require('./lib/outputters/index.js');
-		let errors = messages.filter((msg) => {
+		let errors = ciMessages.filter((msg) => {
 			return msg.level === 'error' && !msg.exempt;
 		});
 
-		const defaultOutput = (mode === 'analyze' || mode === 'summary') ? 'agent' : 'lines';
-		const outputModes =
-			options.jenkins ? 'jenkins,markdown'
-				: options.output ? options.output
-					: defaultOutput;
-
 		const summary = outputModes.split(',').includes('agent')
 			? buildSummaryReport({
-				project,
 				messages,
 				builtInRules,
-				ruleStatuses: currentEval.ruleStatuses,
+				ruleStatuses: latestEval.ruleStatuses,
 				mode,
-				gitRef: options.gitRef || null,
-				baseline: options.baseline || null,
-				gitComparison,
+				refs: showRefLabels ? targets.map((s) => s.label) : null,
+				baseline: baselineSpec ? baselineSpec.label : null,
+				refDiffs,
+				focus: options.focus || null,
 			})
 			: null;
 
@@ -481,46 +638,65 @@ module.exports = async function(
 			switch (output) {
 			case '': break;
 			case 'agent':
-				await outputters.agent([...messages, ...resolvedMessages], {
+				await outputters.agent(ndjsonMessages, {
 					summary,
 					resultsFile,
+					autoPrune: !explicitResultsFile,
+					maxResultsFiles,
 					verbose: options.verbose || false,
 					console,
 				});
 				break;
 			case 'github-job-summary':
-				parser.transformations.addPositions(project);
-				await outputters.githubJobSummary(messages, {
+				await outputters.githubJobSummary(ciMessages, {
 					verbose: options.verbose || false,
 					project,
 				});
 				break;
 			case 'add-exemptions': {
-				await outputters.addExemptions(messages, {
+				await outputters.addExemptions(ciMessages, {
 					cwd, console,
 					lamsRuleExemptionsPath: options.lamsRuleExemptionsPath,
 				});
 				break;
 			}
 			case 'markdown': {
-				await outputters.markdown(messages, {
+				await outputters.markdown(ciMessages, {
 					dateOutput: options.dateOutput,
 					console,
 				});
 				break;
 			}
 			case 'markdown-developer':
-				await outputters.markdownDeveloper(messages, {console});
+				await outputters.markdownDeveloper(ciMessages, {console});
 				break;
 			case 'lines': {
-				await outputters.lines(messages, {
+				await outputters.lines(ciMessages, {
 					verbose: options.verbose || false,
 					console,
 				});
 				break;
 			}
+			case 'eval-lines':
+				await outputters.evalLines(ciMessages, {
+					verbose: options.verbose || false,
+					console,
+				});
+				break;
+			case 'json':
+				await outputters.json(ciMessages, {
+					verbose: options.verbose || false,
+					console,
+				});
+				break;
+			case 'ndjson':
+				await outputters.ndjson(ciMessages, {
+					verbose: options.verbose || false,
+					console,
+				});
+				break;
 			case 'legacy-cli':
-				await outputters.legacyCli(messages);
+				await outputters.legacyCli(ciMessages);
 				break;
 			default:
 				console.warn(`Unrecognized output mode: ${output}`);

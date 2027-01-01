@@ -45,17 +45,40 @@ for (const catRules of Object.values(rulesByCategory)) {
  */
 function renderMarkdownBlocks(markdown) {
 	if (!markdown) return '';
-	const blocks = markdown.split(/\n{2,}/);
+	// Protect multi-line HTML blocks (especially <code class="... block"> with blank lines)
+	// from being split on double newlines.
+	const preserved = [];
+	const withPlaceholders = markdown.replace(/<(code|pre|ul|ol|table|details)\b[^>]*>[\s\S]*?<\/\1>/gi, (match) => {
+		const idx = preserved.length;
+		preserved.push(match);
+		return `\n\n@@HTML_BLOCK_${idx}@@\n\n`;
+	});
+
+	const blocks = withPlaceholders.split(/\n{2,}/);
 	return blocks.map((block) => {
 		const trimmed = block.trim();
 		if (!trimmed) return '';
+		const phMatch = trimmed.match(/^@@HTML_BLOCK_(\d+)@@$/);
+		if (phMatch) {
+			return preserved[Number(phMatch[1])];
+		}
 		if (/^<[a-zA-Z]/.test(trimmed)) {
-			return trimmed;
+			return trimmed.replace(/@@HTML_BLOCK_(\d+)@@/g, (_, i) => preserved[Number(i)]);
+		}
+		const headingMatch = trimmed.match(/^(#{2,6})\s+(.+)$/);
+		if (headingMatch) {
+			const level = headingMatch[1].length;
+			const content = headingMatch[2]
+				.replace(/`([^`]+)`/g, '<code>$1</code>')
+				.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+				.replace(/@@HTML_BLOCK_(\d+)@@/g, (_, i) => preserved[Number(i)]);
+			return `<h${level}>${content}</h${level}>`;
 		}
 		const inline = trimmed
 			.replace(/`([^`]+)`/g, '<code>$1</code>')
 			.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-			.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+			.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+			.replace(/@@HTML_BLOCK_(\d+)@@/g, (_, i) => preserved[Number(i)]);
 		return `<p>${inline}</p>`;
 	}).filter(Boolean).join('\n\n');
 }
@@ -183,7 +206,7 @@ function buildAllRulesDoc() {
 		lookmlLines.push(`## ${cat.title}`);
 		yamlLines.push(`  # ${cat.title}`);
 		for (const rule of catRules) {
-			if (Array.isArray(rule.subRules) && rule.subRules.length && rule.subRuleShortSummaries) {
+			if (rule.subRulesOptIn !== false && Array.isArray(rule.subRules) && rule.subRules.length && rule.subRuleShortSummaries) {
 				for (const subId of rule.subRules) {
 					const comment = rule.subRuleShortSummaries[subId] || rule.shortSummary || '';
 					lookmlLines.push(`#rule: ${subId}{} # ${comment}`);

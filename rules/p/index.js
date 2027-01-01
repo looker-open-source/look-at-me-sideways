@@ -43,11 +43,18 @@ function ruleFn(match, project, ruleConfig) {
 
 	const manifestRules = project && project.manifest && project.manifest.rule || {};
 	const subRuleConfig = manifestRules[ruleId];
+	const mode = ruleConfig.mode || 'lint';
 	const enabled = subRuleConfig
-		? subRuleConfig.enabled !== false
-		: ruleConfig._defaultOnly
-			? DEFAULT_ENABLED_RULES.has(ruleId)
-			: true;
+		? (subRuleConfig.enabled === false
+			? false
+			: Array.isArray(subRuleConfig.enabled)
+				? subRuleConfig.enabled.map((v) => String(v).toLowerCase()).includes(mode)
+				: true)
+		: mode === 'analyze'
+			? true
+			: ruleConfig._defaultOnly
+				? DEFAULT_ENABLED_RULES.has(ruleId)
+				: true;
 	if (!enabled) {
 		return true;
 	}
@@ -57,7 +64,7 @@ function ruleFn(match, project, ruleConfig) {
 		location: loc`file:${filePath}`,
 		level: 'error',
 		description: `Parsing error: ${msgText}`,
-		path: filePath,
+		file: filePath,
 		...(context ? {hint: context} : {}),
 	};
 }

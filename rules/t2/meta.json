@@ -4,5 +4,17 @@
 	"order": 2,
 	"tags": ["Data correctness", "Model maintainability"],
 	"shortSummary": "Primary keys in DT",
+	"subRulesOptIn": false,
+	"subRules": ["T2.1", "T2.2", "T2.3", "T2.4", "T2.5", "T2.6", "T2.7", "T2.8"],
+	"subRuleShortSummaries": {
+		"T2.1": "Primary key columns aliased as pk{n}_{name}",
+		"T2.2": "Primary key columns placed first in SELECT",
+		"T2.3": "Grouped query PK starts with grouped columns",
+		"T2.4": "Ungrouped query PK starts with many-joined PKs",
+		"T2.5": "PK continues with ROW_NUMBER() when needed",
+		"T2.6": "Primary key columns end with \"---\" separator",
+		"T2.7": "Exception: single-column subquery without PK",
+		"T2.8": "Exception: SELECT * from single table/subquery"
+	},
 	"summary": "Every derived table, CTE, or subquery should SELECT a set of primary key columns"
 }

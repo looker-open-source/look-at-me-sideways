@@ -38,12 +38,13 @@
 <nav><ul>
 <li> <a href="#key-dimensions">Key Dimensions</a></li>
 <li> <a href="#other-fields">Other Fields</a></li>
+<li> <a href="#views">Views</a></li>
 <li> <a href="#derived-tables">Transformations & Tables</a></li>
 <li> <a href="#explores">Explores</a></li>
 <li> <a href="#hierarchy">Hierarchy</a></li>
+<li> <a href="#scalability">Scalability & Size</a></li>
 <li> <a href="#whitespace">Whitespace</a></li>
 <li> <a href="#parser-errors">Parser Errors & Validation</a></li>
-<li> <a href="#analysis">Project Analysis & Reporting</a></li>
 <li> <a href="#linter-errors">Linter Errors</a></li>
 <li> <a href="#deprecated-rules">Deprecated Rules</a></li>
 <li> <a href="#glossary">Glossary</a></li>
@@ -55,7 +56,19 @@
 	<summary><b><a href="#k1">K1.</a></b> Views should define 1 or more "Primary Key Dimensions" following a naming convention of <code>pk{n}_{key_name}</code>...</summary>
 	<p>..., where n is the total number of columns that form the primary key, and which may be omitted if it is 1, and key_name is any descriptive name.</p>
 
-	<p><b>Note:</b> This applies to "regular" views that describe an underlying table, i.e. through a <code>sql_table_name</code>, <code>derived_table</code>, or implicit table name. In some cases, you may have a "field-only view", which would be joined using `<code>join: {sql: ;;}</code>`, for which this rule would not apply.</p>
+	<p><b>Note:</b> This applies to "regular" views that describe an underlying table, i.e. through a
+
+	<code>sql_table_name</code>
+
+	<p>,</p>
+
+	<code>derived_table</code>
+
+	<p>, or implicit table name. In some cases, you may have a "field-only view", which would be joined using `</p>
+
+	<code>join: {sql: ;;}</code>
+
+	<p>`, for which this rule would not apply.</p></p>
 
 	<p><b>Rationale:</b> With this naming convention, anyone creating a join can conclusively find the correct logic without having to investigate:</p>
 
@@ -75,18 +88,18 @@
 	# ^ Altough `primary_key: yes` is used, the 
 	# naming convention has not been followed
 
-	<p>explore: flights {
+	explore: flights {
 		join: carriers {
 			relationship: many_to_one
 			sql_on: ${carriers.carrier_id}
-					= ${flights.carrier_id} ;;</p>
+					= ${flights.carrier_id} ;;
 
-	<p># ^ is this logic right? I
+			# ^ is this logic right? I
 			# would need to inspect the
 			# view definition to confirm
 		}
 	}
-	  	</code></p>
+	  	</code>
 
 	<code class="block good">
 	view: carriers {
@@ -98,7 +111,7 @@
 		}
 	}
 
-	<p>explore: flights {
+	explore: flights {
 		join: carriers {
 			relationship: many_to_one
 			sql_on: ${carriers.pk1_carrier_id}
@@ -109,7 +122,7 @@
 			# joining on the primary key
 		}
 	}
-	  	</code></p>
+	  	</code>
 
 	<code class="block good">
 	# Example of a composite primary key
@@ -130,7 +143,7 @@
 		}
 	}
 
-	<p>explore: invitations {
+	explore: invitations {
 		join: membership {
 		relationship: many_to_one
 		sql_on: ${membership.pk2_user_id}
@@ -140,19 +153,19 @@
 		# ^ I can tell there MUST be only one membership
 		# for each row from the left table. Looks good.
 		}
-	}</p>
+	}
 
-	<p>explore: users {
+	explore: users {
 		join: membership {
 		relationship: many_to_one
-		sql_on: ${membership.pk2_user_id} = ${users.id} ;;</p>
+		sql_on: ${membership.pk2_user_id} = ${users.id} ;;
 
-	<p># ^ Without even examining the view, I can
+		# ^ Without even examining the view, I can
 		# tell that something is wrong here!
 		# (And rule E2 can check this for me)
 		}
 	}
-	</code></p>
+	</code>
 
 	<h5>Notes</h5>
 
@@ -176,14 +189,20 @@
 	</details>
 <details id="k7">
 	<summary><b><a href="#k7">K7.</a></b> Views should declare exactly one <code>primary_key</code> dimension</summary>
-	<p>...unless the view declares that it has no primary key via a <code>pk0_</code> named dimension.</p>
+	<p>...unless the view declares that it has no primary key via a
+
+	<code>pk0_</code>
+
+	<p>named dimension.</p></p>
+
 	<code class="bad block">
 		# Missing a primary_key:yes dimension
 
-	<p>view: users {
+		view: users {
 			sql_table_name: users ;;
 		}
 		</code>
+
 	<code class="good block">
 		view: users {
 			sql_table_name: users ;;
@@ -194,10 +213,11 @@
 			}
 		}
 		</code>
-	<code class="bad block">
-		# Too many primary_key:yes dimensions</p>
 
-	<p>view: users {
+	<code class="bad block">
+		# Too many primary_key:yes dimensions
+
+		view: users {
 			sql_table_name: users ;;
 			dimension: pk1_user_id {
 				primary_key: yes
@@ -210,6 +230,7 @@
 			}
 		}
 		</code>
+
 	<code class="good block">
 		view: log_events {
 			sql_table_name: log_events ;;
@@ -217,11 +238,15 @@
 				hidden: yes
 			}
 		}
-		</code></p>
+		</code>
 	</details>
 <details id="k8">
 	<summary><b><a href="#k8">K8.</a></b> The <code>primary_key</code> dimension must use or be the Primary Key Dimension(s)</summary>
-	<p>In the case of a simple, 1-column primary key, this simply means the Primary Key Dimension and the <code>primary_key:yes</code> dimension are the same dimension</p>
+	<p>In the case of a simple, 1-column primary key, this simply means the Primary Key Dimension and the
+
+	<code>primary_key:yes</code>
+
+	<p>dimension are the same dimension</p></p>
 
 	<code class="good block">
 		view: users {
@@ -233,7 +258,16 @@
 			}
 		}
 		</code>
-	<p>However, for composite primary keys, you should ensure that the <code>primary_key:yes</code> dimension uses all of the Primary Key Dimensions in its <code>sql</code>:</p>
+
+	<p>However, for composite primary keys, you should ensure that the
+
+	<code>primary_key:yes</code>
+
+	<p>dimension uses all of the Primary Key Dimensions in its</p>
+
+	<code>sql</code>
+
+	<p>:</p></p>
 
 	<code class="good block">
 		view: memberships {
@@ -261,6 +295,7 @@
 	<summary><b><a href="#f1">F1.</a></b> Fields in a view should not reference other views...</summary>
 	<p>... unless this is (A) a field-only view, or (B) a tightly coupled view (provide a base explore too!)</p>
 	<p><b>Rationale:</b> Inter-view dependencies interfere with the re-use of the view<p>
+
 	<code class="block bad">
 	view: users {...}
 	view: orders {
@@ -301,6 +336,7 @@
 	<summary><b><a href="#f3">F3.</a></b> All type:count measures should specify a filter</summary>
 	<p>"Plain" count fields can/should specify a filter of "primary key dimensions (or any non-nullable field) are not null"</p>
 	<p><b>Rationale:</b> By default Looker will implement any non-filtered & non-distinct count field as a `COUNT(*)`. Filtering such "plain" counts on PK IS NOT NULL ensures correct counts in all of the following uses of the field: Counting just that table, counting that table when joined on as a one-to-one-or-zero table, counting that table with symmetric aggregates when joined on as a many_to_one table, and counting that table in explores with join paths.</b>
+
 	<code class="block good">
 	measure: count {
 		type: count
@@ -310,7 +346,16 @@
 		}
 	}
 	</code>
-	<p><b>Note:</b> The <a href="https://docs.looker.com/reference/filter-expressions">LookML filter syntax</a> for "is not null" varies depending on the type of the field. For strings, use <code>-NULL</code>. For numbers, use <code>NOT NULL</code>.</p>
+
+	<p><b>Note:</b> The <a href="https://docs.looker.com/reference/filter-expressions">LookML filter syntax</a> for "is not null" varies depending on the type of the field. For strings, use
+
+	<code>-NULL</code>
+
+	<p>. For numbers, use</p>
+
+	<code>NOT NULL</code>
+
+	<p>.</p></p>
 	</details>
 <details id="f4">
 	<summary><b><a href="#f4">F4.</a></b> Non-hidden fields should have descriptions</summary>
@@ -319,12 +364,35 @@
 	</details>
 <details id="f8">
 	<summary><b><a href="#f8">F8.</a></b> Numeric fields of type <code>number</code> that appear to be IDs or USD currency should specify <code>value_format_name</code>.</summary>
-	<p>Non-hidden fields with <code>type: number</code> that represent numeric IDs or USD currency should specify an appropriate <code>value_format_name</code> (unless a custom <code>value_format</code> is already set):</p>
+	<p>Non-hidden fields with
+
+	<code>type: number</code>
+
+	<p>that represent numeric IDs or USD currency should specify an appropriate</p>
+
+	<code>value_format_name</code>
+
+	<p>(unless a custom</p>
+
+	<code>value_format</code>
+
+	<p>is already set):</p></p>
+
 	<ul>
 		<li>Use <code>value_format_name: id</code> for numeric ID fields (detected from <code>primary_key: yes</code> or ID-related keywords in the field's name, <code>label</code>, or <code>description</code>).</li>
 		<li>Use <code>value_format_name: usd</code> or <code>usd_0</code> for USD currency fields (detected from USD-related keywords in the field's name, <code>label</code>, or <code>description</code>).</li>
 	</ul>
-	<p><b>Rationale:</b> By default, Looker formats <code>type: number</code> fields with thousand separators (e.g., <code>12,345</code>) and no currency symbol, which is undesirable for numeric IDs and ambiguous for currency amounts.</p>
+
+	<p><b>Rationale:</b> By default, Looker formats
+
+	<code>type: number</code>
+
+	<p>fields with thousand separators (e.g.,</p>
+
+	<code>12,345</code>
+
+	<p>) and no currency symbol, which is undesirable for numeric IDs and ambiguous for currency amounts.</p></p>
+
 	<code class="bad block">
 	view: orders {
 		dimension: user_id {
@@ -337,6 +405,7 @@
 		}
 	}
 	</code>
+
 	<code class="good block">
 	view: orders {
 		dimension: user_id {
@@ -354,8 +423,16 @@
 	</details>
 <details id="f9">
 	<summary><b><a href="#f9">F9.</a></b> Field labels should be no longer than 30 characters</summary>
-	<p>Long field names or labels are truncated in Looker's Explore field picker and visualization legends, making them harder for users to scan and distinguish. Keep field labels concise (30 characters or fewer by default), and use <code>description</code> for longer explanations.</p>
-	<p><b>Note:</b> In LAMS, you can customize the max length for this rule by setting a <code>maxLength</code> option associated with this rule in your manifest file.</p>
+	<p>Long field names or labels are truncated in Looker's Explore field picker and visualization legends, making them harder for users to scan and distinguish. Keep field labels concise (30 characters or fewer by default), and use
+
+	<code>description</code>
+
+	<p>for longer explanations.</p>
+	<p><b>Note:</b> In LAMS, you can customize the max length for this rule by setting a</p>
+
+	<code>maxLength</code>
+
+	<p>option associated with this rule in your manifest file.</p></p>
 
 	<code class="good block">
 	dimension: order_status {
@@ -381,14 +458,23 @@
 	<code class="block">
 	# Providing a custom limit in manifest.lkml
 
-	<p>#LAMS
+	#LAMS
 	#rule: F9 {options: {maxLength: 40}}
-	</code></p>
+	</code>
 	</details>
 <details id="f10">
 	<summary><b><a href="#f10">F10.</a></b> <code>suggest_explore</code> and <code>suggest_dimension</code> must reference available explores and dimensions in the model</summary>
-	<p>When a field uses <code>suggest_explore</code> or <code>suggest_dimension</code> to source filter suggestions, Looker's validator may not catch cases where the referenced explore, joined view, or dimension is unavailable in the model.</p>
-	<p>Ensure that:</p>
+	<p>When a field uses
+
+	<code>suggest_explore</code>
+
+	<p>or</p>
+
+	<code>suggest_dimension</code>
+
+	<p>to source filter suggestions, Looker's validator may not catch cases where the referenced explore, joined view, or dimension is unavailable in the model.</p>
+	<p>Ensure that:</p></p>
+
 	<ul>
 		<li>If <code>suggest_explore</code> is specified, that explore exists in the model, and any <code>suggest_dimension</code> (qualified as <code>view_name.dimension_name</code> or unqualified within the current view) is available in that explore and exists in the target view.</li>
 		<li>If only <code>suggest_dimension</code> is specified without <code>suggest_explore</code>, an unqualified <code>dimension_name</code> exists in the current view, and a qualified <code>view_name.dimension_name</code> is available in every non-hidden explore where the current view is used.</li>
@@ -403,16 +489,16 @@
 		}
 	}
 
-	<p>view: customers {
+	view: customers {
 		dimension: customer_name {
 			type: string
 		}
-	}</p>
+	}
 
-	<p>explore: customer_analytics {
+	explore: customer_analytics {
 		from: customers
 	}
-	</code></p>
+	</code>
 
 	<code class="bad block">
 	view: orders {
@@ -426,13 +512,31 @@
 	</details>
 <details id="f11">
 	<summary><b><a href="#f11">F11.</a></b> Filtered measures should use <code>"-NULL"</code> for string fields and <code>"NOT NULL"</code> for numeric fields</summary>
-	<p>Looker filter expressions handle <code>"NOT NULL"</code> and <code>"-NULL"</code> differently depending on the target field's data type:</p>
+	<p>Looker filter expressions handle
+
+	<code>"NOT NULL"</code>
+
+	<p>and</p>
+
+	<code>"-NULL"</code>
+
+	<p>differently depending on the target field's data type:</p></p>
+
 	<ul>
 		<li><b>String fields</b> (<code>type: string</code>, <code>type: zipcode</code>, or default untyped dimensions): <code>"-NULL"</code> checks for SQL <code>IS NOT NULL</code>, whereas <code>"NOT NULL"</code> matches the literal string <code>'NOT NULL'</code>.</li>
 		<li><b>Numeric fields</b> (<code>type: number</code>): <code>"NOT NULL"</code> checks for SQL <code>IS NOT NULL</code>, whereas <code>"-NULL"</code> is invalid number filter syntax.</li>
 		<li><b>Date &amp; timestamp fields</b> (<code>type: time</code> / <code>type: date</code>, e.g., <code>created_date</code> or <code>created_time</code>): Both <code>"NOT NULL"</code> and <code>"-NULL"</code> compile to <code>IS NOT NULL</code>. Note that <code>raw</code> timeframes (<code>*_raw</code>) cannot be used in filters; filter on a non-raw timeframe such as <code>*_date</code> or <code>*_time</code> instead.</li>
 	</ul>
-	<p>See also rule <a href="#e8">E8</a> for Explore <code>always_filter</code> and <code>conditionally_filter</code>.</p>
+
+	<p>See also rule <a href="#e8">E8</a> for Explore
+
+	<code>always_filter</code>
+
+	<p>and</p>
+
+	<code>conditionally_filter</code>
+
+	<p>.</p></p>
 
 	<code class="good block">
 	measure: active_emails {
@@ -458,7 +562,15 @@
 	</details>
 <details id="f12">
 	<summary><b><a href="#f12">F12.</a></b> Field aliases should not conflict with other aliases or field names</summary>
-	<p>Field <code>alias</code> declarations allow renaming fields while preserving backward compatibility for existing Explores, Looks, and Dashboards. If an alias collides with another field's name or another field's alias in the same view (including expanded <code>dimension_group</code> timeframes or duration intervals), Looker's field resolution becomes ambiguous.</p>
+	<p>Field
+
+	<code>alias</code>
+
+	<p>declarations allow renaming fields while preserving backward compatibility for existing Explores, Looks, and Dashboards. If an alias collides with another field's name or another field's alias in the same view (including expanded</p>
+
+	<code>dimension_group</code>
+
+	<p>timeframes or duration intervals), Looker's field resolution becomes ambiguous.</p></p>
 
 	<code class="bad block">
 	view: orders {
@@ -493,12 +605,32 @@
 	</code>
 	</details>
 
+<h1 id="views">Views</h1>
+<p><b>Summary:</b> Keep view definitions clean, purposeful, and properly connected to models.</p>
+<details id="v1">
+	<summary><b><a href="#v1">V1.</a></b> Non-abstract views declared in files should be included in at least one model</summary>
+	<p>Views declared in LookML files that are not included in any model are dead code that adds maintenance burden and confusion. Remove unused views or include them in the appropriate model.</p>
+	<p>Abstract base views (
+
+	<code>extension: required</code>
+
+	<p>) and view refinements (</p>
+
+	<code>+view_name</code>
+
+	<p>) are excluded from this check.</p></p>
+	</details>
+
 <h1 id="derived-tables">Transformations & Tables</h1>
 <p><b>Summary:</b> Restrict the ways in which you write the SQL for derived tables in order to make them more modular and their results more realiable and understandable.</p>
 <p><b>Note:</b> These rules may seem hard to comply with at first. Although they may represent a large change from your usual way of writing SQL, the change also brings a large positive impact.</p>
 <details id="t1">
 	<summary><b><a href="#t1">T1.</a></b> Triggered PDTs should use datagroups</summary>
-	<p><b>Rationale:</b> <code>sql_trigger_value</code> is an older construct and can have subtle timing issues when multiple tables interact.</p>
+	<p><b>Rationale:</b>
+
+	<code>sql_trigger_value</code>
+
+	<p>is an older construct and can have subtle timing issues when multiple tables interact.</p></p>
 	</details>
 <details id="t2">
 	<summary><b><a href="#t2">T2.</a></b> Every derived table, CTE, or subquery should SELECT a set of primary key columns</summary>
@@ -558,7 +690,7 @@
 		</code>
 		<p><b>Note:</b> If you are using _in_query to generate a dynamic derived table where a column may or may not be present in the derived table's primary key, you should always select a static number of PK columns and conditionally NULL out their values, rather than selecting a dynamic number of columns.</p>
 
-	<code class="bad block">
+		<code class="bad block">
 		view: dynamic_events_rollup {derived_table: {sql:
 			SELECT
 				site as pk2_site,
@@ -581,6 +713,7 @@
 			GROUP BY site,date ;;}
 		</code>
 		</details>
+
 	<details id="t2.2"> <!-- Primary key positioning -->
 		<summary><b><a href="#t2.2">T2.2.</a></b> Primary key columns should be the first columns in the SELECT clause</summary>
 		<code class="bad block">
@@ -592,6 +725,7 @@
 			GROUP BY user_id ;;}
 		</code>
 		</details>
+
 	<details id="t2.3"> <!-- Grouped PK starts... -->
 		<summary><b><a href="#t2.3">T2.3.</a></b> For grouped queries, the PK should start with one, more, or all of the grouped columns</summary>
 		<h5>Notes</h5>
@@ -612,7 +746,7 @@
 		;;}}
 		</code>
 
-	<code class="block questionable">
+		<code class="block questionable">
 		view: instance_daily {derived_table: {sql:
 		SELECT
 			events.instance_id as pk3_instance_id,
@@ -625,7 +759,7 @@
 		;;}}
 		</code>
 
-	<code class="block questionable">
+		<code class="block questionable">
 		view: instance_daily {derived_table: {sql:
 		SELECT
 			events.instance_id as pk3_instance_id,
@@ -641,9 +775,9 @@
 		;;}}
 		</code>
 
-	<p>Although the above two "questionable" examples satisfy rules T4 & T6, you will likely find that it is not natural to join them on their entire primary key when you try to use them elsewhere. </p>
+		<p>Although the above two "questionable" examples satisfy rules T4 & T6, you will likely find that it is not natural to join them on their entire primary key when you try to use them elsewhere. </p>
 
-	<code class="block good">
+		<code class="block good">
 		view: instance_daily {derived_table: {sql:
 		SELECT
 			events.instance_id as pk2_instance_id,
@@ -656,7 +790,8 @@
 		GROUP BY 1,2
 		</code>
 
-	<p></details>
+		</details>
+
 	<details id="t2.4"> <!-- Ungrouped PK starts... -->
 		<summary><b><a href="#t2.4">T2.4.</a></b> For ungrouped queries, the PK should start with one, more, or all of the PK's from the many-joined tables</summary>
 		<p><b>Note:</b> This rule requires some reasoning to evaluate, but with proper PK information, can be done within the context of the current query. For example, the 1-to-1 full outer join example coalesces the PK's from the two sides of the join to come up with the effective primary key of the join.</p>
@@ -705,6 +840,7 @@
 		  AND incremental.pk2_date = historical.pk2_date
 		</code>
 		</details>
+
 	<details id="t2.5"> <!-- PK continues with window -->
 		<summary><b><a href="#t2.5">T2.5.</a></b> The PK should continue with a ROW_NUMBER, if...</summary>
 		<p>... T5/T6 did not use ALL available columns. The window function should have a PARTITION BY of the preceding PK columns (at least one required)</p>
@@ -734,6 +870,7 @@
 		</code>
 		<p>I only mention the above example because I've actually seen it used. The primary key for this is simply site,date,source. The ROW_NUMBER added as an afterthough is not a primary key. (In this ruleset, it is disallowed by rules T5/T6 which require one or more columns to precede the window function, if any)</p>
 		</details>
+
 	<details id="t2.6"> <!-- PK ends with - - - -->
 		<summary><b><a href="#t2.6">T2.6.</a></b> Primary key columns end with "---" on its own line</summary>
 		<code class="good block">
@@ -748,6 +885,7 @@
 		</code>
 		<p><b>Note:</b> This does not strictly need to immediately follow the columns required by rules T5 - T7. After, such columns, the PK may continue with 0, 1, or more aggregates, but this is rare, and in most cases such aggregates would not need to be in a primary key.</p>
 		</details>
+
 	<details id="t2.7"> <!-- SELECT 1 col allowed -->
 		<summary><b><a href="#t2.7">T2.7.</a></b> Exception - Subqueries may SELECT a single column without declaring PKs</summary>
 		<p><b>Rationale:</b> Often, short subqueries are desired for existence or scalar logic that are (a) not reused outside of the current query, and (b) simple enough to read and understand that they can be analyzed in the context of the containing query with little added complexity</p>
@@ -768,9 +906,10 @@
 		WHERE id IN (SELECT user_id FROM orders WHERE status='Pending')
 		           -- ^ This single-column subquery is exempt
 		;;}}
-		</code></p>
+		</code>
 
-	<p></details>
+		</details>
+
 	<details id="t2.8"><!-- SELECT * from one table allowed -->
 		<summary><b><a href="#t2.8">T2.8.</a></b> Exception - Queries may SELECT &#42;, plus any non-PK columns, FROM a single table/subquery</summary>
 		<p><b>Rationale:</b> Since this style of query/subquery simply passes on the PK attributes of the referenced table/query, it's reasonable to save time writing this query and for readers of your query to go find that PK information in that single other table/query.</p>
@@ -782,13 +921,13 @@
 		;;}}
 		</code>
 		<p>
-		</details></p>
+		</details>
 	</details>
 <details id="t3">
 	<summary><b><a href="#t3">T3.</a></b> Table-backed views exposed by a non-hidden explore should declare a valid <code>required_filter</code> (or assert a small row count via a data test)</summary>
 	<p># T3: Table-Backed Views Must Declare Required Filter or Small Row Count</p>
 
-	<p>## Why?</p>
+	<h2>Why?</h2>
 
 	<p>Querying large tables without filtering on a partition, sort, or index key can trigger full table scans, inflating query latency and warehouse compute costs.</p>
 
@@ -796,30 +935,30 @@
 
 	<p>For small lookup or dimension tables, partition pruning is not beneficial when the table size is below the database's minimum block size (for example, BigQuery's minimum partition/block scan unit or Snowflake micro-partition size). Scanning a single block costs the same regardless of pruning, so for small tables a LookML data test asserting a maximum row count is an accepted alternative to <code>required_filter</code>.</p>
 
-	<p>## Sub-rules</p>
+	<h2>Sub-rules</h2>
 
 	<p>- <b>T3.1</b>: Any view backed by a table (<code>sql_table_name</code> or a PDT, excluding ephemeral derived tables and views without a table) that is the base of a non-hidden explore must either declare <code>#LAMS required_filter: <field_name></code> or be covered by a LookML <code>test:</code> on that explore asserting a maximum row count.
 	- <b>T3.2</b>: If <code>#LAMS required_filter: <field_name></code> is present on the view, <code><field_name></code> must resolve to a valid field (dimension, dimension group / timeframe, filter, parameter, or measure) in that view.
 	- <b>T3.3</b>: If <code>#LAMS required_filter: <field_name></code> is present and the view is a PDT with a <code>sql</code> definition (excluding <code>sql_create</code> and <code>create_process</code> PDTs), the referenced field's <code>sql</code> must contain <code>${TABLE}.<column></code> matching the first entry of <code>sortkeys</code>, <code>indexes</code>, or <code>partition_keys</code> (if any is declared).</p>
 
-	<p>## Examples</p>
+	<h2>Examples</h2>
 
-	<p>### Native table (<code>sql_table_name</code>) with <code>required_filter</code></p>
+	<h3>Native table (<code>sql_table_name</code>) with <code>required_filter</code></h3>
 
 	<code class="good block">
 	view: orders {
 	  #LAMS required_filter: created_date
 	  sql_table_name: analytics.orders ;;
 
-	<p>dimension_group: created {
+	  dimension_group: created {
 	    type: time
 	    timeframes: [date, week, month]
 	    sql: ${TABLE}.created_at ;;
 	  }
 	}
-	</code></p>
+	</code>
 
-	<p>### PDT with <code>partition_keys</code> matching <code>required_filter</code></p>
+	<h3>PDT with <code>partition_keys</code> matching <code>required_filter</code></h3>
 
 	<code class="good block">
 	view: events_pdt {
@@ -830,14 +969,14 @@
 	    partition_keys: ["event_date"]
 	  }
 
-	<p>dimension: event_date {
+	  dimension: event_date {
 	    type: date
 	    sql: ${TABLE}.event_date ;;
 	  }
 	}
-	</code></p>
+	</code>
 
-	<p>### Small lookup table with a row-count data test</p>
+	<h3>Small lookup table with a row-count data test</h3>
 
 	<code class="good block">
 	view: country_codes {
@@ -850,25 +989,25 @@
 	  }
 	}
 
-	<p>explore: country_codes {}</p>
+	explore: country_codes {}
 
-	<p>test: country_codes_is_small {
+	test: country_codes_is_small {
 	  explore_name: country_codes
 	  assert: max_rows {
 	    expression: ${country_codes.count} <= 1000 ;;
 	  }
 	}
-	</code></p>
+	</code>
 	</details>
 <details id="t11">
 	<summary><b><a href="#t11">T11.</a></b> MIN, MAX, and ANY aggregates should be asserted or explicitly aliased</summary>
 	<p># T11: Asserted Uniques / Explicit <code>MIN</code>, <code>MAX</code>, and <code>ANY</code> Aggregates</p>
 
-	<p>## Why?</p>
+	<h2>Why?</h2>
 
 	<p>Developers sometimes use <code>MIN(...)</code>, <code>MAX(...)</code>, or <code>ANY_VALUE(...)</code> when grouping to pick a supposedly uniform value across rows, which silently hides data quality issues if the value is not actually unique. Rather than assuming the value is representative, either assert uniqueness (for example, by checking <code>MIN(x) <> MAX(x)</code>) or alias the column to make clear that it is a min, max, or arbitrary sample value.</p>
 
-	<p>## Rule</p>
+	<h2>Rule</h2>
 
 	<p>In a <code>derived_table</code>'s <code>SELECT</code> list, unguarded <code>MIN(...)</code>, <code>MAX(...)</code>, and <code>ANY(...)</code> / <code>ANY_VALUE(...)</code> expressions must be aliased to a name containing one of the allowed fragments:</p>
 
@@ -878,7 +1017,7 @@
 
 	<p>Expressions that assert uniqueness by comparing <code>MIN(...)</code> and <code>MAX(...)</code> inside a <code>CASE</code> or <code>ERROR(...)</code> guard are allowed with any alias.</p>
 
-	<p>### Options</p>
+	<h3>Options</h3>
 
 	<p>You can configure additional allowed alias fragments (for example, in other languages) in <code>manifest.lkml</code>:</p>
 
@@ -892,7 +1031,7 @@
 	#}
 	</code>``</p>
 
-	<p>## Examples</p>
+	<h2>Examples</h2>
 
 	<code class="bad block">
 	view: user_accounts {
@@ -932,17 +1071,17 @@
 	<summary><b><a href="#t14">T14.</a></b> Persisted derived tables should not use Liquid or dynamic SQL</summary>
 	<p># T14: Persisted Derived Tables Should Not Use Liquid or Dynamic SQL</p>
 
-	<p>## Why?</p>
+	<h2>Why?</h2>
 
 	<p>Triggered persistent derived tables (PDTs) do not have the explore query context needed to evaluate dynamic Liquid logic, and even <code>persist_for</code> derived tables do not behave as expected with dynamic SQL. Ephemeral (non-persisted) derived tables may use Liquid/dynamic SQL freely.</p>
 
 	<p>Note: <code>{{_model._name}}</code> is allowed because it is static within the context of a model.</p>
 
-	<p>## Rule</p>
+	<h2>Rule</h2>
 
 	<p>Any <code>derived_table</code> with persistence (<code>persist_for</code>, <code>datagroup_trigger</code>, <code>sql_trigger_value</code>, <code>interval_trigger</code>, <code>create_process</code>, <code>sql_create</code>, or <code>materialized_view</code>) must not contain Liquid tags (<code>{% ... %}</code>) or expressions (<code>{{ ... }}</code>) in its SQL, except <code>{{_model._name}}</code>.</p>
 
-	<p>## Examples</p>
+	<h2>Examples</h2>
 
 	<code class="bad block">
 	view: user_orders_pdt {
@@ -970,7 +1109,7 @@
 	  }
 	}
 
-	<p>view: user_orders_pdt {
+	view: user_orders_pdt {
 	  derived_table: {
 	    datagroup_trigger: daily_etl
 	    sql:
@@ -980,21 +1119,21 @@
 	    ;;
 	  }
 	}
-	</code></p>
+	</code>
 	</details>
 <details id="t15">
 	<summary><b><a href="#t15">T15.</a></b> UNION should not be used where UNION ALL is needed or sufficient</summary>
 	<p># T15: Avoid Unqualified <code>UNION</code> (Prefer <code>UNION ALL</code>)</p>
 
-	<p>## Why?</p>
+	<h2>Why?</h2>
 
 	<p>Developers often write <code>UNION</code> instead of <code>UNION ALL</code> unintentionally, triggering an expensive sort/deduplication across all columns. If deduplication is actually required, make that intent explicit with <code>UNION DISTINCT</code> or an accompanying comment such as <code>UNION /*DISTINCT*/</code>.</p>
 
-	<p>## Rule</p>
+	<h2>Rule</h2>
 
 	<p>SQL in <code>derived_table</code> or <code>sql_table_name</code> must not use bare <code>UNION</code>. Use <code>UNION ALL</code>, <code>UNION DISTINCT</code>, or include an accompanying comment immediately after <code>UNION</code> (e.g., <code>UNION /*DISTINCT*/</code>).</p>
 
-	<p>## Examples</p>
+	<h2>Examples</h2>
 
 	<code class="bad block">
 	view: combined_events {
@@ -1019,7 +1158,7 @@
 	  }
 	}
 
-	<p>view: deduplicated_events {
+	view: deduplicated_events {
 	  derived_table: {
 	    sql:
 	      SELECT id, event_type FROM web_events
@@ -1028,7 +1167,24 @@
 	    ;;
 	  }
 	}
-	</code></p>
+	</code>
+	</details>
+<details id="t16">
+	<summary><b><a href="#t16">T16.</a></b> Persisted derived tables should not be instantiated across multiple models unless they intentionally use `_model._name` in Liquid</summary>
+	<p>When a persisted derived table (PDT) is included into multiple models (for example via broad wildcard
+
+	<code>include: "*.view.lkml"</code>
+
+	<p>statements), Looker's regenerator builds and stores duplicate copies of the table across models, increasing warehouse cost and regenerator contention.</p>
+	<p>Scope model</p>
+
+	<code>include</code>
+
+	<p>statements so each PDT is instantiated in only one model. If per-model materialization is intentional, reference</p>
+
+	<code>{{_model._name}}</code>
+
+	<p>in Liquid inside the derived table SQL to exempt it from this rule.</p></p>
 	</details>
 
 <h1 id="explores">Explores</h1>
@@ -1042,6 +1198,7 @@
 		}
 	}
 	</code>
+
 	<code class="bad block">
 	explore: orders {
 		join: users {
@@ -1050,12 +1207,58 @@
 		}
 	}
 	</code>
-	<p><b>Note:</b> Sometimes you may want to make joins dynamic using <code>_in_query</code>. This requires you to reference fields to join on IF the view is <code>_in_query</code> but NOT use the substitution operator since that forces the view to be in the query.</p>
+
+	<p><b>Note:</b> Sometimes you may want to make joins dynamic using
+
+	<code>_in_query</code>
+
+	<p>. This requires you to reference fields to join on IF the view is</p>
+
+	<code>_in_query</code>
+
+	<p>but NOT use the substitution operator since that forces the view to be in the query.</p></p>
 	</details>
 <details id="e2">
 	<summary><b><a href="#e2">E2.</a></b> The "one" table in any join should be joined on equality constraints on all of the Primary Key Dimensions</summary>
 	<p>This is relevant for any 1:1, 1:m, m:1, 1:0or1 joins. In other words, any non-many-to-many join (which you should only be using with great caution).</p>
-	<p>By default (<code>strict_mode: no</code>), E2 accepts joins constrained on <code>pk{n}_</code> dimensions, a <code>primary_key: yes</code> dimension (including composite primary key dimensions whose <code>sql</code> combines multiple referenced columns), or all columns in a derived table's <code>GROUP BY</code> or <code>SELECT DISTINCT</code> list. Set <code>options: { strict_mode: yes }</code> in <code>manifest.lkml</code> to require the <code>pk{n}_</code> naming convention.</p>
+	<p>By default (
+
+	<code>strict_mode: no</code>
+
+	<p>), E2 accepts joins constrained on</p>
+
+	<code>pk{n}_</code>
+
+	<p>dimensions, a</p>
+
+	<code>primary_key: yes</code>
+
+	<p>dimension (including composite primary key dimensions whose</p>
+
+	<code>sql</code>
+
+	<p>combines multiple referenced columns), or all columns in a derived table's</p>
+
+	<code>GROUP BY</code>
+
+	<p>or</p>
+
+	<code>SELECT DISTINCT</code>
+
+	<p>list. Set</p>
+
+	<code>options: { strict_mode: yes }</code>
+
+	<p>in</p>
+
+	<code>manifest.lkml</code>
+
+	<p>to require the</p>
+
+	<code>pk{n}_</code>
+
+	<p>naming convention.</p></p>
+
 	<code class="good block">
 	join: users {
 	  relationship: many_to_one
@@ -1082,15 +1285,15 @@
 	<summary><b><a href="#e4">E4.</a></b> Explores based on a view with a <code>required_filter</code> must declare an <code>always_filter</code> referencing that field</summary>
 	<p># E4: Explores Must Enforce Base View Required Filter</p>
 
-	<p>## Why?</p>
+	<h2>Why?</h2>
 
 	<p>When a table-backed view declares <code>#LAMS required_filter: <field_name></code> (see rule <code>T3</code>), that declaration documents which field should be filtered to avoid expensive full-table scans. Rule <code>E4</code> ensures that every non-hidden explore based on that view enforces the filter via <code>always_filter</code>.</p>
 
-	<p>## Rule</p>
+	<h2>Rule</h2>
 
 	<p>For any non-hidden <code>explore</code> whose base view (<code>explore.from</code>, <code>explore.view_name</code>, or the explore's own name) declares <code>#LAMS required_filter: <field_name></code>, the explore must declare an <code>always_filter</code> referencing <code><field_name></code> (qualified as <code><explore_name>.<field_name></code>, <code><view_name>.<field_name></code>, or unqualified).</p>
 
-	<p>## Example</p>
+	<h2>Example</h2>
 
 	<code class="good block">
 	view: orders {
@@ -1103,30 +1306,30 @@
 	  }
 	}
 
-	<p>explore: recent_orders {
+	explore: recent_orders {
 	  from: orders
 	  always_filter: {
 	    filters: [recent_orders.created_date: "7 days"]
 	  }
 	}
-	</code></p>
+	</code>
 	</details>
 <details id="e5">
 	<summary><b><a href="#e5">E5.</a></b> Explores' joins should not cause multiplicative fanout or spurious relationships</summary>
 	<p># E5: Avoid Multiplicative Fanout in Explores</p>
 
-	<p>## Why?</p>
+	<h2>Why?</h2>
 
 	<p>Joining multiple independent <code>one_to_many</code> branches from the same explore (or using <code>many_to_many</code> joins) can cause multiplicative fanout, making queries slow and creating spurious many-to-many relationships between unrelated entities. While Looker's symmetric aggregates can still compute accurate measures in some cases, the resulting cross-product of rows often confuses users and degrades query performance.</p>
 
-	<p>## Rule</p>
+	<h2>Rule</h2>
 
 	<p>Within an <code>explore</code>:</p>
 
 	<p>1. No join may declare <code>relationship: many_to_many</code>.
 	2. When <code>one_to_many</code> joins are connected as a directed graph to the joins or base explore referenced in their join condition (<code>sql_on</code>, <code>sql</code>, or <code>foreign_key</code>), the <code>one_to_many</code> subgraph may have at most one leaf node (i.e., a linear <code>one_to_many</code> chain is allowed, but branching <code>one_to_many</code> paths are not).</p>
 
-	<p>## Examples</p>
+	<h2>Examples</h2>
 
 	<p><code>orders</code> and <code>favorites</code> are both joined <code>one_to_many</code> from <code>users</code>, forming two leaf nodes in the <code>one_to_many</code> subgraph:</p>
 
@@ -1179,8 +1382,24 @@
 	</details>
 <details id="e6">
 	<summary><b><a href="#e6">E6.</a></b> If using a <code>foreign_key</code> based join, do not use a *-to-many relationship</summary>
-	<p><b>Note:</b> Specifying join logic using <code>sql_on</code> is usually preferred to using <code>foreign_key</code>, as <code>sql_on</code> is more general-purpose.</p>
-	<p>If you do use <code>foreign_key</code> to specify your join logic, Looker will implicitly join this declared foreign key against the primary key of the joined table. As such, the resulting join should be a many_to_one join (or rarely one_to_one if you use the primary key of the base view as the foreign key in the join)</p>
+	<p><b>Note:</b> Specifying join logic using
+
+	<code>sql_on</code>
+
+	<p>is usually preferred to using</p>
+
+	<code>foreign_key</code>
+
+	<p>, as</p>
+
+	<code>sql_on</code>
+
+	<p>is more general-purpose.</p>
+	<p>If you do use</p>
+
+	<code>foreign_key</code>
+
+	<p>to specify your join logic, Looker will implicitly join this declared foreign key against the primary key of the joined table. As such, the resulting join should be a many_to_one join (or rarely one_to_one if you use the primary key of the base view as the foreign key in the join)</p></p>
 
 	<code class="bad block">
 	explore: orders {
@@ -1244,18 +1463,28 @@
 	<code class="block">
 	# Providing a custom limit in manifest.lkml
 
-	<p>#LAMS
+	#LAMS
 	#rule: E7 {options: {maxLength: 50}}
-	</code></p>
+	</code>
 	</details>
 <details id="e8">
 	<summary><b><a href="#e8">E8.</a></b> Explore <code>always_filter</code> and <code>conditionally_filter</code> should use <code>"-NULL"</code> for string fields and <code>"NOT NULL"</code> for numeric fields</summary>
-	<p>Looker filter expressions handle <code>"NOT NULL"</code> and <code>"-NULL"</code> differently depending on the target field's data type:</p>
+	<p>Looker filter expressions handle
+
+	<code>"NOT NULL"</code>
+
+	<p>and</p>
+
+	<code>"-NULL"</code>
+
+	<p>differently depending on the target field's data type:</p></p>
+
 	<ul>
 		<li><b>String fields</b> (<code>type: string</code>, <code>type: zipcode</code>, or default untyped dimensions): <code>"-NULL"</code> checks for SQL <code>IS NOT NULL</code>, whereas <code>"NOT NULL"</code> matches the literal string <code>'NOT NULL'</code>.</li>
 		<li><b>Numeric fields</b> (<code>type: number</code>): <code>"NOT NULL"</code> checks for SQL <code>IS NOT NULL</code>, whereas <code>"-NULL"</code> is invalid number filter syntax.</li>
 		<li><b>Date &amp; timestamp fields</b> (<code>type: time</code> / <code>type: date</code>, e.g., <code>created_date</code> or <code>created_time</code>): Both <code>"NOT NULL"</code> and <code>"-NULL"</code> compile to <code>IS NOT NULL</code>. Note that <code>raw</code> timeframes (<code>*_raw</code>) cannot be used in filters; filter on a non-raw timeframe such as <code>*_date</code> or <code>*_time</code> instead.</li>
 	</ul>
+
 	<p>See also rule <a href="#f11">F11</a> for filtered measures.</p>
 
 	<code class="good block">
@@ -1284,28 +1513,35 @@
 	<p><b>Rationale:</b> This provides a visual hint to explore users about the subject and structure of each view.</p>
 	<p>For views without primary keys or identifiers, there are no fields to hoist. If a view declares 0 primary keys via a <a href="#k1">pk-naming convention</a>, LAMS will not require any hoisting.</p>
 	<p><b>Note: </b>LAMS will not identify <i>which</i> fields should be hoisted, just suggest that some should be hoisted when none are found.</p>
-	<p><b>Note: </b>LAMS configuration can specify different prefixes/sufixes to use instead of the suggested square brackets by specifying the desired characters in </code>prefix</code> and <code>suffix</code> options. Simply make sure to use a prefix that sorts higher than other typically used characters</p>
+	<p><b>Note: </b>LAMS configuration can specify different prefixes/sufixes to use instead of the suggested square brackets by specifying the desired characters in </code>prefix</code> and
+
+	<code>suffix</code>
+
+	<p>options. Simply make sure to use a prefix that sorts higher than other typically used characters</p></p>
+
 	<code class="block">
 	# Providing a custom format in manifest.lkml
 
-	<p>#LAMS
+	#LAMS
 	#rule: H1 {options: {prefix: " 🔑" suffix: ""}}
-	</code></p>
+	</code>
 	</details>
 <details id="h2">
 	<summary><b><a href="#h2">H2.</a></b> Group fields, when too many</summary>
 	<p>When the number of dimensions/measures in a view's field picker exceeds 20, use `group_label` to reduce clutter.</p>
 	<p><b>Note: </b>LAMS configuration can specify a different threshold to use instead of 20:</p>
+
 	<code class="block">
 	# Providing options in manifest.lkml
 
-	<p>#LAMS
+	#LAMS
 	#rule: H2 {options: {threshold: 30}}
-	</code></p>
+	</code>
 	</details>
 <details id="h3">
 	<summary><b><a href="#h3">H3.</a></b> Sort-group groups, when too many</summary>
 	<p>When already using group_label (or when having a number of dimension groups), if the number of groups under a view's field picker exceeds 10, use label prefixes to sort and organize groups. Separate the prefix with " > " to visually indicate hierarchy.</p>
+
 	<code class="block bad">
 		# Labels below aligned to help illustrate field picker
 		dimension: annual_contract_value {        group_label: "ACV" ...}
@@ -1318,6 +1554,7 @@
 		dimension: widgets_tv {                   group_label: "TCV" ...}
 		...
 	</code>
+
 	<code class="block good">
 		# Labels below aligned to help illustrate field picker
 		dimension_group: close_date {             group_label: "Dates > Close" ...}
@@ -1331,12 +1568,13 @@
 	</code>
 
 	<p><b>Note: </b>LAMS configuration can specify a different threshold to use instead of 10, and a different delimiter to use:</p>
+
 	<code class="block">
 	# Providing options in manifest.lkml
 
-	<p>#LAMS
+	#LAMS
 	#rule: H3 {options: {threshold: 12 delimiter: ": "}}
-	</code></p>
+	</code>
 	</details>
 <details id="h4">
 	<summary><b><a href="#h4">H4.</a></b> Group more, when still too many</summary>
@@ -1348,26 +1586,30 @@
 	<p>Wrap an explore's base view in square brackets to visually distinguish it and hoist it to the top of the field picker.</p>
 	<p>The rule may be ignored for explores that have no joins, and for hidden explores.</p>
 	<p><b>Rationale:</b> Many or most explores in Looker follow a snowflake schema - a central fact table, and a number of many-to-one dimensional joins. Hoisting the main view that the explore represents to the top of the field picker helps visually reinforce the central/primary nature of that view within the explore.</p>
+
 	<code class="block good">
 	explore: orders {
 		view_label: "[Orders]"
 		...
 	</code>
+
 	<p><b>Note: </b>LAMS configuration can specify different prefixes/sufixes to use instead of the suggested square brackets. Make sure to use a prefix that sorts higher than other typically used characters</p>
+
 	<code class="block">
 	# Providing custom options in manifest.lkml
 
-	<p>#LAMS
+	#LAMS
 	#rule: H5 {options: {
 	#   prefix: " 📊"
 	#   suffix: ""
 	#   enforceHidden: yes
 	#}}
-	</code></p>
+	</code>
 	</details>
 <details id="h6">
 	<summary><b><a href="#h6">H6.</a></b> Sort-group views</summary>
 	<p>When the numer of views in an explore's field picker exceeds 20, use label prefixes to sort and organize views.</p>
+
 	<code class="block good">
 	explore: orders {
 		join: user {}
@@ -1379,12 +1621,195 @@
 		}
 		...
 	</code>
+
 	<p><b>Note: </b>LAMS configuration can specify a different delimiter and/or threshold.</p>
+
 	<code class="block">
 	# Providing custom options in manifest.lkml
 
-	<p>#LAMS rule: H6 {options: {threshold: 10 delimiter: ": "}}
-	</code></p>
+	#LAMS rule: H6 {options: {threshold: 10 delimiter: ": "}}
+	</code>
+	</details>
+
+<h1 id="scalability">Scalability & Size</h1>
+<p><b>Summary:</b> Keep project, model, view, and materialization sizes within maintainable bounds to protect LookML compilation speed, IDE responsiveness, regenerator throughput, and user experience.</p>
+<details id="s1">
+	<summary><b><a href="#s1">S1.</a></b> Limit the number of models in a LookML project (default max: 100 in lint/CI, 25 in analyze/AI)</summary>
+	<p>Too many models in a single LookML project increases LookML validation time, deployment overhead, and developer cognitive load.</p>
+	<p>Default maximum:
+
+	<code>100</code>
+
+	<p>in</p>
+
+	<code>lams lint</code>
+
+	<p>(CI) and</p>
+
+	<code>25</code>
+
+	<p>in</p>
+
+	<code>lams analyze</code>
+
+	<p>(AI). Override via</p>
+
+	<code>options: { max: &lt;number&gt; }</code>
+
+	<p>.</p></p>
+	</details>
+<details id="s2">
+	<summary><b><a href="#s2">S2.</a></b> Limit the number of explores in each model, ignoring hidden state (default max: 100 in lint/CI, 25 in analyze/AI)</summary>
+	<p>Models with too many explores (including hidden explores) slow down LookML compilation and validation and make models harder to maintain.</p>
+	<p>Default maximum:
+
+	<code>100</code>
+
+	<p>in</p>
+
+	<code>lams lint</code>
+
+	<p>(CI) and</p>
+
+	<code>25</code>
+
+	<p>in</p>
+
+	<code>lams analyze</code>
+
+	<p>(AI). Override via</p>
+
+	<code>options: { max: &lt;number&gt; }</code>
+
+	<p>.</p></p>
+	</details>
+<details id="s3">
+	<summary><b><a href="#s3">S3.</a></b> Limit the number of views included in each model (default max: 400 in lint/CI, 100 in analyze/AI)</summary>
+	<p>Including too many views into a single model (often caused by broad wildcard
+
+	<code>include: "*.view.lkml"</code>
+
+	<p>patterns) inflates LookML compilation memory and validator latency.</p>
+	<p>Default maximum:</p>
+
+	<code>400</code>
+
+	<p>in</p>
+
+	<code>lams lint</code>
+
+	<p>(CI) and</p>
+
+	<code>100</code>
+
+	<p>in</p>
+
+	<code>lams analyze</code>
+
+	<p>(AI). Override via</p>
+
+	<code>options: { max: &lt;number&gt; }</code>
+
+	<p>.</p></p>
+	</details>
+<details id="s4">
+	<summary><b><a href="#s4">S4.</a></b> Limit the number of fields in each view, ignoring hidden state (default max: 400 in lint/CI, 100 in analyze/AI)</summary>
+	<p>Views with too many fields (including hidden fields) slow down LookML compilation and Explore metadata loading and are difficult to maintain.</p>
+	<p>Default maximum:
+
+	<code>400</code>
+
+	<p>in</p>
+
+	<code>lams lint</code>
+
+	<p>(CI) and</p>
+
+	<code>100</code>
+
+	<p>in</p>
+
+	<code>lams analyze</code>
+
+	<p>(AI). Override via</p>
+
+	<code>options: { max: &lt;number&gt; }</code>
+
+	<p>.</p></p>
+	</details>
+<details id="s5">
+	<summary><b><a href="#s5">S5.</a></b> Limit independent materialization triggers (trigger datagroups + independently triggered PDTs and aggregate tables) per model (default max: 8 in lint/CI, 4 in analyze/AI)</summary>
+	<p>Each independent materialization trigger (a
+
+	<code>datagroup</code>
+
+	<p>with</p>
+
+	<code>sql_trigger</code>
+
+	<p>/</p>
+
+	<code>interval_trigger</code>
+
+	<p>, or a PDT/aggregate table with its own</p>
+
+	<code>sql_trigger_value</code>
+
+	<p>/</p>
+
+	<code>interval_trigger</code>
+
+	<p>) adds periodic polling queries to Looker's regenerator. Consolidate shared refresh schedules into a small number of</p>
+
+	<code>datagroup</code>
+
+	<p>definitions.</p>
+	<p>Default maximum:</p>
+
+	<code>8</code>
+
+	<p>in</p>
+
+	<code>lams lint</code>
+
+	<p>(CI) and</p>
+
+	<code>4</code>
+
+	<p>in</p>
+
+	<code>lams analyze</code>
+
+	<p>(AI). Override via</p>
+
+	<code>options: { max: &lt;number&gt; }</code>
+
+	<p>.</p></p>
+	</details>
+<details id="s6">
+	<summary><b><a href="#s6">S6.</a></b> Limit triggered materializations (triggered PDTs and aggregate tables) per model (default max: 100 in lint/CI, 25 in analyze/AI)</summary>
+	<p>Large numbers of triggered persisted derived tables and materialized aggregate tables in a model can saturate Looker's regenerator queue and drive up data warehouse build costs.</p>
+	<p>Default maximum:
+
+	<code>100</code>
+
+	<p>in</p>
+
+	<code>lams lint</code>
+
+	<p>(CI) and</p>
+
+	<code>25</code>
+
+	<p>in</p>
+
+	<code>lams analyze</code>
+
+	<p>(AI). Override via</p>
+
+	<code>options: { max: &lt;number&gt; }</code>
+
+	<p>.</p></p>
 	</details>
 
 <h1 id="whitespace">Whitespace</h1>
@@ -1392,13 +1817,62 @@
 <details id="w1">
 	<summary><b><a href="#w1">W1.</a></b> Block Indentation</summary>
 	<p>Each LookML block within a file should add one level of indentation for any inner line breaks, except for the line containing the block's closing brace, which should be at the prior indentation.</p>
-	<p>Note: Indentation inside list and maplist properties (<code>[...]</code>, such as <code>fields</code>, <code>timeframes</code>, or <code>filters</code>) is intentionally not enforced for historical compatibility.</p>
+	<p>Note: Indentation inside list and maplist properties (
+
+	<code>[...]</code>
+
+	<p>, such as</p>
+
+	<code>fields</code>
+
+	<p>,</p>
+
+	<code>timeframes</code>
+
+	<p>, or</p>
+
+	<code>filters</code>
+
+	<p>) is intentionally not enforced for historical compatibility.</p></p>
 	</details>
 
 <h1 id="parser-errors">Parser Errors & Validation</h1>
 <details id="p">
 	<summary><b><a href="#p">P.</a></b> LookML files should parse without parser or schema validation errors.</summary>
-	<p>The parser rule surfaces errors reported by <code>lookml-parser</code>. <code>P0</code> and <code>P1</code> are enabled by default (unless disabled via <code>rule: P { enabled: no }</code>); schema validation errors (<code>P2</code>–<code>P4</code>) require opting in via <code>rule: P {}</code> in <code>manifest.lkml</code>:</p>
+	<p>The parser rule surfaces errors reported by
+
+	<code>lookml-parser</code>
+
+	<p>.</p>
+
+	<code>P0</code>
+
+	<p>and</p>
+
+	<code>P1</code>
+
+	<p>are enabled by default (unless disabled via</p>
+
+	<code>rule: P { enabled: no }</code>
+
+	<p>); schema validation errors (</p>
+
+	<code>P2</code>
+
+	<p>–</p>
+
+	<code>P4</code>
+
+	<p>) require opting in via</p>
+
+	<code>rule: P {}</code>
+
+	<p>in</p>
+
+	<code>manifest.lkml</code>
+
+	<p>:</p></p>
+
 	<ul>
 		<li id="p0"><b><a href="#p0">P0.</a></b> <code>PARSE_ERROR</code> — Generic parser error other than the specific codes below (enabled by default).</li>
 		<li id="p1"><b><a href="#p1">P1.</a></b> <code>SYNTAX_ERROR</code> — LookML syntax error (after expanding any <code>#LAMS</code> conditional comments). Includes a <code>hint</code> with expected syntax context when available (enabled by default).</li>
@@ -1406,17 +1880,6 @@
 		<li id="p3"><b><a href="#p3">P3.</a></b> <code>INVALID_PROPERTY_TYPE</code> — A LookML property value does not match the expected schema type (opt-in via <code>rule: P {}</code>).</li>
 		<li id="p4"><b><a href="#p4">P4.</a></b> <code>MISSING_REQUIRED_PROPERTY</code> — A required LookML property is missing from a block (opt-in via <code>rule: P {}</code>).</li>
 	</ul>
-	</details>
-
-<h1 id="analysis">Project Analysis & Reporting</h1>
-<p>Advisory rules that summarize project structure, inventory, and health metrics during <code>lams analyze</code>.</p>
-<details id="a1">
-	<summary><b><a href="#a1">A1.</a></b> Summarizes project inventory (files, models, explores, views, derived tables, and fields by type)</summary>
-	<p>Reports an advisory project inventory summary including counts of files, models, explores, views, derived tables, PDTs, dashboards, and fields by type.</p>
-	</details>
-<details id="a2">
-	<summary><b><a href="#a2">A2.</a></b> Summarizes how many PDTs and aggregate tables are instantiated across models for Looker to periodically rebuild</summary>
-	<p>Reports how many persisted derived tables (PDTs) and materialized aggregate tables are instantiated across all models (since Looker rebuilds each persisted table per model in which it is included).</p>
 	</details>
 
 <h1 id="linter-errors">Linter Errors</h1>

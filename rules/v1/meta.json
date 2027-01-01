@@ -1,0 +1,8 @@
+{
+	"id": "v1",
+	"category": "views",
+	"order": 1,
+	"shortSummary": "Avoid orphaned views",
+	"tags": ["Model maintainability"],
+	"summary": "Non-abstract views declared in files should be included in at least one model"
+}

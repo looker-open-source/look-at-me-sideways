@@ -1,0 +1,10 @@
+{
+	"id": "s4",
+	"category": "scalability",
+	"order": 4,
+	"shortSummary": "Limit fields per view",
+	"tags": ["Model maintainability", "User experience"],
+	"defaultOptions": {"max": 400},
+	"analyzeOptions": {"max": 100},
+	"summary": "Limit the number of fields in each view, ignoring hidden state (default max: 400 in lint/CI, 100 in analyze/AI)"
+}
