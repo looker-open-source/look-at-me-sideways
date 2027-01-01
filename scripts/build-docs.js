@@ -48,7 +48,7 @@ function renderMarkdownBlocks(markdown) {
 	// Protect multi-line HTML blocks (especially <code class="... block"> with blank lines)
 	// from being split on double newlines.
 	const preserved = [];
-	const withPlaceholders = markdown.replace(/<(code|pre|ul|ol|table|details)\b[^>]*>[\s\S]*?<\/\1>/gi, (match) => {
+	const withPlaceholders = markdown.replace(/<(pre|ul|ol|table|details)\b[^>]*>[\s\S]*?<\/\1>|<code\b[^>]*class="[^"]*block[^"]*"[^>]*>[\s\S]*?<\/code>/gi, (match) => {
 		const idx = preserved.length;
 		preserved.push(match);
 		return `\n\n@@HTML_BLOCK_${idx}@@\n\n`;

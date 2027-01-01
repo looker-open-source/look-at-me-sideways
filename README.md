@@ -5,10 +5,10 @@
 LAMS is a style guide and linter for [Looker](https://looker.com/)'s LookML data modeling language. It is designed to help a team of developers to produce more maintainable LookML projects.
 
 - The [style guide](https://looker-open-source.github.io/look-at-me-sideways/rules.html) alone can help your project, even without enforcement by the linter.
-- The linter comes with a number of [built-in rules](https://looker-open-source.github.io/look-at-me-sideways/all-rules)) from the style guide.
-- The linter also allows you to conveniently specify [custom rules]((https://looker-open-source.github.io/look-at-me-sideways/customizing-lams)) to enforce.
-- The linter can be [deployed to CI]((https://looker-open-source.github.io/look-at-me-sideways/github-action)) to enforce rules for all commits to your master branch.
-- The analyze command can provide an agent with a fast and informative summary of issues acoss your project
+- The linter comes with a number of [built-in rules](https://looker-open-source.github.io/look-at-me-sideways/all-rules) from the style guide.
+- The linter also allows you to conveniently specify [custom rules](https://looker-open-source.github.io/look-at-me-sideways/customizing-lams) to enforce.
+- The linter can be [deployed to CI](https://looker-open-source.github.io/look-at-me-sideways/github-action) to enforce rules for all commits to your master branch.
+- The analyze command can provide an agent with a fast and informative summary of issues across your project
 
 Interested? See a video of LAMS in action!
 

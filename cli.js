@@ -57,4 +57,7 @@ const command = SUBCOMMANDS.has(firstPositional) ? firstPositional : null;
 	default:
 		await lams({...cliArgs, mode: 'lint'});
 	}
-}();
+}().catch((err) => {
+	console.error(err);
+	process.exit(1);
+});
